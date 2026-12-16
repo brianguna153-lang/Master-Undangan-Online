@@ -42,3 +42,9 @@ img.ft{object-fit:cover;display:block}
 .open .flap{transform:rotateX(180deg);z-index:1}.open .letter{transform:translateY(-84px)}.open .seal{opacity:0}
 .open .env{animation:zm 1.4s ease-in 1.9s forwards}@keyframes zm{to{transform:scale(7);opacity:0}}
 .open .tm,.open .bt,.open>.ac{opacity:0;transition:opacity .5s}
+
+.l-foto{background:var(--d) center/cover no-repeat;color:#f6eddc}.l-foto .ac{color:#e2bb5c}.l-foto .bt{background:#e2bb5c;color:#2b2113}
+.l-motif{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--a) 30%,transparent) 1.6px,transparent 2.2px);background-size:22px 22px}
+.rf input,.rf select,.rf textarea{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--a);border-radius:8px;background:transparent;color:inherit;font:inherit}
+.rf option{color:#222}.hp{position:absolute!important;left:-9999px}.rs{min-height:1.4em;font-size:15px}
+.uc{margin-top:16px;text-align:left}.uc div{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--a) 40%,transparent)}.uc b{display:block}

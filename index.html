@@ -22,15 +22,29 @@ html,body{margin:0;height:100%;background:#15130f}
 <script>
 (async () => {
   const ph = document.getElementById('ph'), q = new URLSearchParams(location.search);
-  const slug = q.get('u'), tamu = q.get('to') || q.get('untuk') || 'Bapak/Ibu/Saudara/i';
+  const slug = q.get('u'), kode = (q.get('k') || '').toUpperCase(); let tamu = q.get('to') || q.get('untuk') || 'Bapak/Ibu/Saudara/i', maks = 5, nm = '';
   const msg = t => { ph.innerHTML = '<div class="msg"></div>'; ph.firstChild.textContent = t; };
+  async function muat() {
+    try {
+      const r = await API.get({ aksi: 'ucapan', slug });
+      ph.querySelectorAll('.uc').forEach(c => { c.innerHTML = ''; (r.data || []).forEach(u => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = u.nama; d.append(b, document.createTextNode(u.pesan)); c.appendChild(d); }); });
+    } catch (_) {}
+  }
+  async function kirim(f) {
+    const g = n => f.querySelector('[name=' + n + ']'), rs = f.querySelector('.rs'); rs.textContent = 'Mengirim…';
+    try {
+      await API.post({ aksi: 'rsvp', slug, kode: nm ? kode : '', nama: g('nama').value, hadir: g('hadir').value, jml: g('jml').value, pesan: g('pesan').value, web: g('web').value });
+      rs.textContent = 'Terima kasih, konfirmasi Anda sudah kami terima.'; g('pesan').value = ''; muat();
+    } catch (x) { rs.textContent = x.message; }
+  }
   if (!slug) return msg('Link undangan tidak lengkap.');
   let doc;
   try {
-    const r = await API.get({ aksi: 'ambil', slug });
+    const [r, tm] = await Promise.all([API.get({ aksi: 'ambil', slug }), kode ? API.get({ aksi: 'tamu', slug, k: kode }).catch(() => null) : null]);
+    if (tm && tm.ok) { tamu = nm = tm.tamu.nama; maks = tm.tamu.maks; }
     if (!r.ok) throw new Error(r.error);
     document.title = r.undangan.judul; doc = r.undangan.dokumen;
-    UD.paint(ph, doc, { tamu, anim: true }); UD.gerbang(ph);
+    UD.paint(ph, doc, { tamu, anim: true, live: true, kode: nm ? kode : '', nama: nm, maks }); UD.gerbang(ph); muat();
   } catch (x) { return msg('Undangan tidak ditemukan atau belum diterbitkan.'); }
 
   // Musik latar (dari pustaka lagu), mulai setelah tamu menekan "Buka undangan"
@@ -49,6 +63,7 @@ html,body{margin:0;height:100%;background:#15130f}
       if (au) au.play().catch(() => {});
       if (!UD.buka(ph)) { const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' }); }
     }
+    const kb = ev.target.closest('[data-kirim]'); if (kb) kirim(kb.closest('.rf'));
     const im = ev.target.closest('.gl img');
     if (im) { const d = document.createElement('div'); d.id = 'lb'; d.innerHTML = '<img alt="">'; d.firstChild.src = im.src; d.onclick = () => d.remove(); document.body.appendChild(d); }
   });

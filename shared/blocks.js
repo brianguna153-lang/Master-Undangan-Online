@@ -10,6 +10,7 @@ const FONT = { klasik: "'Cormorant Garamond',Georgia,serif", modern: "system-ui,
 const ini = s => e((s || '?').replace(/^(I|Ni|Dr|Ir)\.?\s+/, '')[0]), br = s => e(s).replace(/\n/g, '<br>');
 const u = s => /^https:\/\//.test(s || '') ? e(s) : '';
 const ytid = s => ((String(s || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] || '');
+const su = s => /^https:\/\/[\w.\-\/=%:?&]+$/.test(s || '') ? s : '';
 const vfile = s => { s = String(s || '').trim(); return /^(https:\/\/[^\s"'<>]+|[\w-]+(?:\/[\w.-]+)*)\.(mp4|webm)$/i.test(s) && !s.includes('..') ? e(/^https:/.test(s) ? s : '/' + s) : ''; };
 const T = {
 cover: { n: 'Cover', v: ['surat', 'tengah', 'kiri'], f: [['sub', 'Teks atas'], ['judul', 'Judul'], ['tanggal', 'Tanggal'], ['foto', 'Foto latar', 'f']], d: { sub: 'Pawiwahan', judul: 'Dwi & Ayu', tanggal: '1 Oktober 2026' },
@@ -41,7 +42,8 @@ amplop: { n: 'Amplop digital', v: ['standar'], f: [['judul', 'Judul'], ['teks', 
   d: { judul: 'Amplop digital', teks: 'Kehadiran dan doa restu Anda sudah menjadi hadiah terbaik. Bila ingin berbagi tanda kasih, dapat melalui rekening berikut.', b1: 'Bank A', r1: '0000000001', n1: 'Dwi Pratama', b2: 'Bank B', r2: '0000000002', n2: 'Ayu Lestari' },
   r: i => `<h2>${e(i.judul)}</h2><p>${br(i.teks)}</p>${[1, 2].map(k => `<div class="rk">${e(i['b' + k])}<b>${e(i['r' + k])}</b>a.n. ${e(i['n' + k])}<br><span class="bt">Salin rekening</span></div>`).join('')}` },
 rsvp: { n: 'RSVP & ucapan', v: ['standar'], f: [['judul', 'Judul']], d: { judul: 'Konfirmasi kehadiran dan ucapan' },
-  r: i => `<h2>${e(i.judul)}</h2><div class="fi">Nama</div><div class="fi">Hadir / Tidak hadir</div><div class="fi" style="height:70px">Ucapan dan doa</div><span class="bt">Kirim ucapan</span>` },
+  r: (i, x) => x.live ? `<h2>${e(i.judul)}</h2><div class="rf"><input name="nama" value="${e(x.nama)}" placeholder="Nama Anda" maxlength="60"${x.kode ? ' readonly' : ''}><select name="hadir"><option>Hadir</option><option>Tidak hadir</option><option>Ragu</option></select><input name="jml" type="number" min="1" max="${+x.maks || 5}" value="1" aria-label="Jumlah orang"><textarea name="pesan" rows="3" maxlength="300" placeholder="Ucapan dan doa"></textarea><input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><span class="bt" data-kirim>Kirim</span><p class="rs" aria-live="polite"></p></div><div class="uc"></div>`
+  : `<h2>${e(i.judul)}</h2><div class="fi">Nama</div><div class="fi">Hadir / Tidak hadir</div><div class="fi" style="height:70px">Ucapan dan doa</div><span class="bt">Kirim ucapan</span>` },
 penutup: { n: 'Penutup', v: ['standar'], f: [['teks', 'Teks', 'a'], ['nama', 'Nama penutup']], d: { teks: 'Om Shanti Shanti Shanti Om', nama: 'Matur suksma' },
   r: i => `<p class="ac">${br(i.teks)}</p><h2>${e(i.nama)}</h2>` }
 };
@@ -69,7 +71,7 @@ function paint(el, doc, o = {}) {
   el.innerHTML = (doc.blok || []).map((b, i) => {
     if (!b.aktif || !T[b.tipe]) return '';
     const g = b.gaya || {};
-    return `<section data-i="${i}" class="b l-${e(g.latar || 'polos')} an-${e(g.anim || 'tidak')} v-${e(g.varian || 'standar')} t-${b.tipe}${i === o.sel ? ' sl' : ''}">${T[b.tipe].r(b.isi || {}, { tamu: o.tamu || 'Bapak/Ibu/Saudara/i', g })}</section>`;
+    return `<section data-i="${i}" class="b l-${e(g.latar || 'polos')} an-${e(g.anim || 'tidak')} v-${e(g.varian || 'standar')} t-${b.tipe}${i === o.sel ? ' sl' : ''}"${g.latar === 'foto' && su((b.isi || {}).bg) ? ` style="background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('${su(b.isi.bg)}')"` : ''}>${T[b.tipe].r(b.isi || {}, { tamu: o.tamu || 'Bapak/Ibu/Saudara/i', g, live: o.live, kode: o.kode, maks: o.maks, nama: o.nama })}</section>`;
   }).join('');
   if (el._io) el._io.disconnect();
   const els = el.querySelectorAll('.b');

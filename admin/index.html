@@ -39,6 +39,7 @@ h3{margin:4px 0 0}h4{margin:16px 0 0;color:var(--mu);font-weight:600}.mu{color:v
 .rw .nm{flex:1;min-width:170px}
 .bd{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}.bd.terbit{border-color:var(--ac);color:var(--ac)}
 .err{color:#c0392b;min-height:1.4em}
+.bn{padding:6px 9px;border:1px solid var(--bd);border-radius:6px;background:var(--cd);color:var(--fg);text-decoration:none}
 .th{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.th span{position:relative;width:64px;height:64px}.th img{width:100%;height:100%;object-fit:cover;border-radius:6px}
 .th button{position:absolute;padding:0 4px;font-size:10px;line-height:16px}.th [data-a=fx]{top:2px;right:2px}.th [data-a=fl]{bottom:2px;left:2px}.th [data-a=fr]{bottom:2px;right:2px}
 .fp{margin:9px 0}.fp>label{margin:0}
@@ -78,6 +79,17 @@ h3{margin:4px 0 0}h4{margin:16px 0 0;color:var(--mu);font-weight:600}.mu{color:v
   </div>
 </div>
 
+<div class="vw" id="v-tamu">
+  <div class="top"><button id="tbk">← Daftar</button><b id="tt">Tamu</b><button id="trf">Muat ulang</button></div>
+  <div class="box">
+    <div class="card" id="tsum"></div>
+    <div class="card"><h3>Tambah tamu</h3><p class="mu">Satu tamu per baris: <code>Nama; Grup; No. WA; Maks. orang</code>. Grup, WA, dan maks. boleh dikosongkan. Bisa ditempel dari Excel.</p>
+      <textarea id="tim" rows="5" style="width:100%"></textarea><p><button class="pr" id="tad">Tambah</button> <span class="err" id="tie"></span></p></div>
+    <div class="card"><h3>Pesan WhatsApp</h3><textarea id="tpe" rows="6" style="width:100%"></textarea><p class="mu">Gunakan {nama} dan {link}. Tersimpan di browser ini.</p></div>
+    <div id="tls"></div>
+    <div class="card"><h3>Ucapan masuk</h3><div id="tuc"></div></div>
+  </div>
+</div>
 <input type="file" id="fi" accept="image/*" multiple hidden>
 <script src="../config.js"></script>
 <script src="../shared/blocks.js"></script>
@@ -109,9 +121,9 @@ async function loadList() {
   $('#rows').innerHTML = '<p class="mu">Memuat…</p>';
   try {
     const r = await API.post({ aksi: 'daftar' }), d = r.data.filter(x => x.status != 'arsip').reverse();
-    $('#rows').innerHTML = d.length ? d.map(x => `<div class="rw" data-id="${e(x.id)}" data-slug="${e(x.slug)}" data-st="${e(x.status)}">
+    $('#rows').innerHTML = d.length ? d.map(x => `<div class="rw" data-id="${e(x.id)}" data-slug="${e(x.slug)}" data-jd="${e(x.judul)}" data-st="${e(x.status)}">
       <span class="nm"><b>${e(x.judul)}</b><br><small class="mu">/?u=${e(x.slug)}</small></span><span class="bd ${e(x.status)}">${e(x.status)}</span>
-      <button data-a="ed">Edit</button>${x.status == 'draft' ? '' : '<button data-a="ln">Salin link</button><button data-a="op">Buka</button>'}
+      <button data-a="ed">Edit</button><button data-a="tm">Tamu</button>${x.status == 'draft' ? '' : '<button data-a="ln">Salin link</button><button data-a="op">Buka</button>'}
       ${x.status == 'terbit' ? '<button data-a="nk">Nonaktifkan</button>' : x.status == 'nonaktif' ? '<button data-a="ak">Aktifkan</button>' : ''}<button data-a="ar">Arsipkan</button></div>`).join('')
       : '<p class="mu">Belum ada undangan. Buat yang pertama di atas.</p>';
   } catch (x) { $('#rows').innerHTML = '<p class="err"></p>'; $('#rows .err').textContent = 'Gagal memuat: ' + x.message; }
@@ -131,6 +143,7 @@ $('#rows').onclick = async ev => {
   const id = rw.dataset.id, slug = rw.dataset.slug;
   try {
     if (a == 'ed') await openEd(id);
+    else if (a == 'tm') await openTamu(id, slug, rw.dataset.jd);
     else if (a == 'ln') await salin(linkOf(slug));
     else if (a == 'op') window.open(linkOf(slug), '_blank');
     else if (a == 'nk' || a == 'ak') { await API.post({ aksi: 'ubahStatus', id, status: a == 'nk' ? 'nonaktif' : 'terbit' }); loadList(); }
@@ -176,7 +189,7 @@ function rf() {
   const b = S.blok[sel]; if (!b) { $('#fm').innerHTML = '<p class="mu">Pilih atau tambah blok untuk mengatur isinya.</p>'; return; }
   const t = T[b.tipe];
   $('#fm').innerHTML = `<h3>${t.n}</h3>` + t.f.map(([k, l, y]) => y == 'f' || y == 'g' ? fp(b, k, l, y) : `<label>${l}${y == 'a' ? `<textarea data-k="${k}" rows="4">${e(b.isi[k])}</textarea>` : `<input data-k="${k}" type="${y == 'd' ? 'datetime-local' : 'text'}" value="${e(b.isi[k])}">`}</label>`).join('')
-    + '<h4>Gaya blok</h4>' + (t.v.length > 1 ? so('varian', 'Variasi', t.v, b.gaya.varian) : '') + so('latar', 'Latar', ['polos', 'gelap', 'gradien'], b.gaya.latar) + so('anim', 'Animasi masuk', ['tidak', 'muncul', 'naik'], b.gaya.anim)
+    + '<h4>Gaya blok</h4>' + (t.v.length > 1 ? so('varian', 'Variasi', t.v, b.gaya.varian) : '') + so('latar', 'Latar', ['polos', 'gelap', 'gradien', 'foto', 'motif'], b.gaya.latar) + (b.gaya.latar == 'foto' ? fp(b, 'bg', 'Foto latar blok', 'f') : '') + so('anim', 'Animasi masuk', ['tidak', 'muncul', 'naik'], b.gaya.anim)
     + '<p><button data-a="x">Hapus blok</button></p>';
 }
 const rp = an => paint($('#ph'), S, { tamu, sel, anim: an, play: false });
@@ -198,12 +211,13 @@ $('#ph').onclick = ev => { if (ev.target.closest('[data-open]') && $('#ph').clas
 $('#fm').oninput = ev => {
   const b = S.blok[sel], d = ev.target.dataset;
   if (d.k) b.isi[d.k] = ev.target.value; else if (d.g) b.gaya[d.g] = ev.target.value; else return;
+  if (d.g == 'latar') rf();
   rp(); rl(); js(); mark();
 };
 $('#fm').onclick = ev => {
   const t = ev.target, a = t.dataset.a, w = t.closest('.fp'), b = S.blok[sel];
   if (a == 'x') { S.blok.splice(sel, 1); sel = Math.max(0, sel - 1); all(); }
-  else if (a == 'fp') { upK = w.dataset.k; upG = T[b.tipe].f.find(f => f[0] == upK)[2] == 'g'; $('#fi').value = ''; $('#fi').multiple = upG; $('#fi').click(); }
+  else if (a == 'fp') { upK = w.dataset.k; upG = (T[b.tipe].f.find(f => f[0] == upK) || [])[2] == 'g'; $('#fi').value = ''; $('#fi').multiple = upG; $('#fi').click(); }
   else if (w && (a == 'fx' || a == 'fl' || a == 'fr')) {
     const k = w.dataset.k, L = String(b.isi[k] || '').split('\n').filter(ok), i = +t.dataset.i;
     if (a == 'fx') L.splice(i, 1); else { const j = i + (a == 'fl' ? -1 : 1); if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; }
@@ -240,6 +254,46 @@ $('#fnt').onchange = ev => { S.tema.font = ev.target.value; all(); };
 $('#tamu').oninput = ev => { tamu = ev.target.value; rp(); };
 $('#an').onclick = () => { rp(true); UD.gerbang($('#ph')); };
 $('#jb').onclick = () => { const j = $('#js'); j.style.display = j.style.display == 'block' ? 'none' : 'block'; if (innerWidth < 900) tab('p1'); };
+
+/* ---------- Tamu ---------- */
+const PESAN0 = 'Om Swastyastu {nama},\n\nDengan hormat kami mengundang Bapak/Ibu/Saudara/i pada acara kami. Undangan dapat dibuka melalui link berikut:\n{link}\n\nMerupakan kehormatan bagi kami atas kehadiran dan doa restu Anda. Matur suksma.';
+let TM = null;
+const waNo = n => { n = String(n || '').replace(/\D/g, ''); return n.startsWith('0') ? '62' + n.slice(1) : n; };
+const linkT = k => `${location.origin}/?u=${TM.slug}&k=${k}`;
+const pesanT = t => $('#tpe').value.split('{nama}').join(t.nama).split('{link}').join(linkT(t.kode));
+async function openTamu(id, slug, judul) { TM = { id, slug }; $('#tt').textContent = 'Tamu: ' + judul; $('#tpe').value = load('ud_pesan') || PESAN0; show('v-tamu'); await loadTamu(); }
+async function loadTamu() {
+  $('#tls').innerHTML = '<p class="mu">Memuat…</p>';
+  try { TM.d = await API.post({ aksi: 'tamuDaftar', id: TM.id }); drawTamu(); }
+  catch (x) { $('#tls').innerHTML = '<p class="err"></p>'; $('#tls .err').textContent = x.message; }
+}
+function drawTamu() {
+  const { tamu, rsvp, ucapan } = TM.d, last = {}; rsvp.forEach(r => { last[r.kode || ('n:' + r.nama)] = r; });
+  const rs = Object.values(last), hd = rs.filter(r => r.hadir == 'Hadir'), orang = hd.reduce((s, r) => s + (+r.jml || 0), 0);
+  $('#tsum').innerHTML = `<h3>Ringkasan</h3><p>Tamu: <b>${tamu.length}</b> · terkirim: <b>${tamu.filter(t => t.status_kirim).length}</b> · hadir: <b>${hd.length}</b> konfirmasi (<b>${orang}</b> orang) · tidak hadir: <b>${rs.filter(r => r.hadir == 'Tidak hadir').length}</b> · ragu: <b>${rs.filter(r => r.hadir == 'Ragu').length}</b></p>`;
+  $('#tls').innerHTML = tamu.map(t => { const r = last[t.kode], w = waNo(t.wa);
+    return `<div class="rw" data-k="${e(t.kode)}"><span class="nm"><b>${e(t.nama)}</b><br><small class="mu">${e(t.grup || '-')} · ${e(t.kode)}</small></span><span class="bd ${r && r.hadir == 'Hadir' ? 'terbit' : ''}">${r ? e(r.hadir) + (r.hadir == 'Hadir' ? ' ' + e(r.jml) : '') : 'belum'}</span>${t.status_kirim ? '<span class="bd">terkirim</span>' : ''}<button data-a="sl">Salin link</button>${w ? `<a class="bn" data-a="wa" href="https://wa.me/${w}?text=${encodeURIComponent(pesanT(t))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button data-a="tk">${t.status_kirim ? 'Batal tandai' : 'Tandai terkirim'}</button><button data-a="hp">Hapus</button></div>`;
+  }).join('') || '<p class="mu">Belum ada tamu.</p>';
+  $('#tuc').innerHTML = ucapan.map(u => `<p><b>${e(u.nama)}</b><br>${e(u.pesan)}</p>`).join('') || '<p class="mu">Belum ada ucapan.</p>';
+}
+$('#tpe').oninput = () => { store('ud_pesan', $('#tpe').value); if (TM && TM.d) drawTamu(); };
+$('#tbk').onclick = () => { show('v-list'); loadList(); };
+$('#trf').onclick = loadTamu;
+$('#tad').onclick = async () => {
+  $('#tie').textContent = '';
+  const tamu = $('#tim').value.split('\n').map(l => l.split(/;|\t/).map(s => s.trim())).filter(c => c[0]).map(c => ({ nama: c[0], grup: c[1], wa: c[2], maks: c[3] }));
+  if (!tamu.length) { $('#tie').textContent = 'Isi minimal satu baris.'; return; }
+  try { await API.post({ aksi: 'tamuTambah', id: TM.id, tamu }); $('#tim').value = ''; await loadTamu(); } catch (x) { $('#tie').textContent = x.message; }
+};
+$('#tls').onclick = async ev => {
+  const rw = ev.target.closest('.rw'), a = ev.target.dataset.a; if (!rw || !a || a == 'wa') return;
+  const k = rw.dataset.k, t = TM.d.tamu.find(x => x.kode == k);
+  try {
+    if (a == 'sl') await salin(linkT(k));
+    else if (a == 'tk') { await API.post({ aksi: 'tamuTandai', id: TM.id, kode: k, status: t.status_kirim ? '' : 'terkirim' }); await loadTamu(); }
+    else if (a == 'hp' && confirm('Hapus tamu ini?')) { await API.post({ aksi: 'tamuHapus', id: TM.id, kode: k }); await loadTamu(); }
+  } catch (x) { alert(x.message); }
+};
 
 /* ---------- Mulai ---------- */
 const k0 = load('ud_kunci'); if (k0) { $('#kk').value = k0; masuk(k0, true); }
