@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#15130f}
     const r = await API.get({ aksi: 'ambil', slug });
     if (!r.ok) throw new Error(r.error);
     document.title = r.undangan.judul; doc = r.undangan.dokumen;
-    UD.paint(ph, doc, { tamu, anim: true });
+    UD.paint(ph, doc, { tamu, anim: true }); UD.gerbang(ph);
   } catch (x) { return msg('Undangan tidak ditemukan atau belum diterbitkan.'); }
 
   // Musik latar (dari pustaka lagu), mulai setelah tamu menekan "Buka undangan"
@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:#15130f}
   ph.addEventListener('click', ev => {
     if (ev.target.closest('[data-open]')) {
       if (au) au.play().catch(() => {});
-      const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' });
+      if (!UD.buka(ph)) { const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' }); }
     }
     const im = ev.target.closest('.gl img');
     if (im) { const d = document.createElement('div'); d.id = 'lb'; d.innerHTML = '<img alt="">'; d.firstChild.src = im.src; d.onclick = () => d.remove(); document.body.appendChild(d); }

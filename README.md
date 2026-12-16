@@ -16,6 +16,8 @@ Situs statis tanpa proses build. Isi:
 - Perbarui Apps Script dengan Code.gs terbaru, lalu Terapkan, Kelola deployment, Edit, Versi baru.
 - Foto: di editor, pilih blok yang punya isian foto (Cover, Profil orang, Galeri, Foto), lalu Pilih/Tambah foto. Foto diperkecil otomatis dan disimpan di folder media undangan.
 - Video: tempel link YouTube di blok Video. Pemutar baru dimuat saat tamu mengetuk.
+- Video: bisa link YouTube atau berkas sendiri (lihat `video/README.txt`). Variasi blok `otomatis` memutar tanpa suara saat blok terlihat.
+- Cover bervariasi `surat`: amplop yang terbuka dan membawa pembaca masuk ke dalam surat.
 - Musik: lihat `musik/README.txt` untuk menambah lagu ke pustaka, lalu pilih di editor.
 
 ## Catatan

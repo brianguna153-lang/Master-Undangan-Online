@@ -194,7 +194,7 @@ $('#ls').onclick = ev => {
 $('#ls').ondragstart = ev => { drag = +ev.target.closest('.it').dataset.i; };
 $('#ls').ondragover = ev => ev.preventDefault();
 $('#ls').ondrop = ev => { ev.preventDefault(); const it = ev.target.closest('.it'); if (it && drag >= 0) mv(drag, +it.dataset.i); drag = -1; };
-$('#ph').onclick = ev => { const s = ev.target.closest('.b'); if (s) { sel = +s.dataset.i; rl(); rf(); rp(); if (innerWidth < 900) tab('p3'); } };
+$('#ph').onclick = ev => { if (ev.target.closest('[data-open]') && $('#ph').classList.contains('pre')) { UD.buka($('#ph')); return; } const s = ev.target.closest('.b'); if (s) { sel = +s.dataset.i; rl(); rf(); rp(); if (innerWidth < 900) tab('p3'); } };
 $('#fm').oninput = ev => {
   const b = S.blok[sel], d = ev.target.dataset;
   if (d.k) b.isi[d.k] = ev.target.value; else if (d.g) b.gaya[d.g] = ev.target.value; else return;
@@ -238,7 +238,7 @@ $('#ad').onclick = () => { S.blok.splice(sel + 1, 0, mk($('#ty').value)); sel++;
 $('#pal').onchange = ev => { S.tema.pal = ev.target.value; all(); };
 $('#fnt').onchange = ev => { S.tema.font = ev.target.value; all(); };
 $('#tamu').oninput = ev => { tamu = ev.target.value; rp(); };
-$('#an').onclick = () => rp(true);
+$('#an').onclick = () => { rp(true); UD.gerbang($('#ph')); };
 $('#jb').onclick = () => { const j = $('#js'); j.style.display = j.style.display == 'block' ? 'none' : 'block'; if (innerWidth < 900) tab('p1'); };
 
 /* ---------- Mulai ---------- */
