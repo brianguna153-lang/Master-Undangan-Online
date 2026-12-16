@@ -1,0 +1,22 @@
+.ph{height:100%;overflow-y:auto;background:var(--bg);color:var(--t);font:17px/1.55 var(--ff);scroll-behavior:smooth}
+.ph .b{padding:48px 26px;text-align:center}.ph .b.sl{box-shadow:inset 0 0 0 2px #3b82f6}
+.ph h1,.ph h2{margin:.15em 0;line-height:1.15;font-weight:600}.ph h1{font-size:46px}.ph h2{font-size:29px}.ph p{margin:.35em 0}
+.ph .ac{color:var(--a);letter-spacing:.14em;font-size:13px;font-weight:600}
+.l-gelap{background:var(--d);color:#f4ead2}.l-gelap .ac{color:#e2bb5c}
+.l-gradien{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--a) 22%,var(--bg)))}
+.t-cover{min-height:560px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.t-cover.v-kiri{align-items:flex-start;text-align:left}
+.tm{margin:26px 0 18px;border-top:1px solid var(--a);padding-top:14px}
+.bt{display:inline-block;padding:9px 22px;border-radius:99px;background:var(--a);color:#fff;font-size:15px;margin-top:10px}
+.ft{width:140px;height:186px;margin:10px auto;border-radius:70px 70px 10px 10px;background:linear-gradient(160deg,var(--a),var(--d));color:#fff;display:grid;place-items:center;font-size:54px}
+.v-foto-samping .org{display:flex;gap:16px;align-items:center;text-align:left}.v-foto-samping .ft{margin:0;flex:none;width:110px;height:150px;border-radius:55px 55px 8px 8px}
+.cdw{display:flex;gap:8px;justify-content:center;margin-top:12px}.cdw div{flex:1;max-width:72px;padding:10px 0;border:1px solid var(--a);border-radius:8px}
+.cdw b{display:block;font-size:26px}.cdw small{font-size:12px}
+.q{font-size:21px;font-style:italic}
+.gl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.gl i{aspect-ratio:3/4;border-radius:6px;background:linear-gradient(150deg,var(--a),var(--d));opacity:.75}
+.v-slider .gl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.v-slider .gl i{flex:none;width:70%;scroll-snap-align:center}
+.vd{aspect-ratio:16/9;border-radius:10px;background:var(--d);color:#fff;display:grid;place-items:center;font-size:38px;margin-top:12px}
+.rk{border:1px dashed var(--a);border-radius:10px;padding:12px;margin-top:10px}.rk b{display:block;font-size:20px}
+.fi{border:1px solid var(--a);border-radius:8px;padding:9px;margin-top:8px;text-align:left;opacity:.7;font-size:15px}
+.an-naik,.an-muncul{opacity:0;transition:opacity .9s,transform .9s}.an-naik{transform:translateY(26px)}.an-naik.on,.an-muncul.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.an-naik,.an-muncul{opacity:1;transform:none;transition:none}}
