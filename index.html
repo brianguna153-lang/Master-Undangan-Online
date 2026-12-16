@@ -9,6 +9,10 @@
 html,body{margin:0;height:100%;background:#15130f}
 #ph{max-width:480px;margin:0 auto;height:100dvh}
 .msg{color:#eee;padding:80px 28px;text-align:center;font:16px/1.5 system-ui,sans-serif}
+#mb{position:fixed;bottom:16px;right:max(16px,calc(50% - 224px));width:44px;height:44px;border-radius:50%;border:0;background:#a87a22;color:#fff;font-size:20px;opacity:.9;cursor:pointer;z-index:5}
+#mb.on{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#mb.on{animation:none}}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:96vw;max-height:92vh;object-fit:contain}
 </style></head>
 <body>
 <div id="ph" class="ph"><div class="msg">Memuat undangan…</div></div>
@@ -21,14 +25,32 @@ html,body{margin:0;height:100%;background:#15130f}
   const slug = q.get('u'), tamu = q.get('to') || q.get('untuk') || 'Bapak/Ibu/Saudara/i';
   const msg = t => { ph.innerHTML = '<div class="msg"></div>'; ph.firstChild.textContent = t; };
   if (!slug) return msg('Link undangan tidak lengkap.');
+  let doc;
   try {
     const r = await API.get({ aksi: 'ambil', slug });
     if (!r.ok) throw new Error(r.error);
-    document.title = r.undangan.judul;
-    UD.paint(ph, r.undangan.dokumen, { tamu, anim: true });
-  } catch (x) { msg('Undangan tidak ditemukan atau belum diterbitkan.'); }
+    document.title = r.undangan.judul; doc = r.undangan.dokumen;
+    UD.paint(ph, doc, { tamu, anim: true });
+  } catch (x) { return msg('Undangan tidak ditemukan atau belum diterbitkan.'); }
+
+  // Musik latar (dari pustaka lagu), mulai setelah tamu menekan "Buka undangan"
+  let au = null;
+  if (/^[\w.-]+\.(mp3|m4a|ogg)$/i.test(doc.musik || '')) {
+    au = new Audio('musik/' + doc.musik); au.loop = true;
+    const b = document.createElement('button'); b.id = 'mb'; b.textContent = '♪'; b.setAttribute('aria-label', 'Putar atau jeda musik');
+    const upd = () => b.classList.toggle('on', !au.paused);
+    b.onclick = () => { au.paused ? au.play().catch(() => {}) : au.pause(); };
+    au.onplay = au.onpause = upd; document.body.appendChild(b);
+  }
+  window.addEventListener('ud-video', () => au && au.pause());
+
   ph.addEventListener('click', ev => {
-    if (ev.target.closest('[data-open]')) { const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' }); }
+    if (ev.target.closest('[data-open]')) {
+      if (au) au.play().catch(() => {});
+      const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' });
+    }
+    const im = ev.target.closest('.gl img');
+    if (im) { const d = document.createElement('div'); d.id = 'lb'; d.innerHTML = '<img alt="">'; d.firstChild.src = im.src; d.onclick = () => d.remove(); document.body.appendChild(d); }
   });
 })();
 </script></body></html>

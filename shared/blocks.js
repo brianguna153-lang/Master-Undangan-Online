@@ -8,24 +8,28 @@ const PAL = {
 };
 const FONT = { klasik: "'Cormorant Garamond',Georgia,serif", modern: "system-ui,-apple-system,'Segoe UI',sans-serif" };
 const ini = s => e((s || '?').replace(/^(I|Ni|Dr|Ir)\.?\s+/, '')[0]), br = s => e(s).replace(/\n/g, '<br>');
+const u = s => /^https:\/\//.test(s || '') ? e(s) : '';
+const ytid = s => ((String(s || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] || '');
 const T = {
-cover: { n: 'Cover', v: ['tengah', 'kiri'], f: [['sub', 'Teks atas'], ['judul', 'Judul'], ['tanggal', 'Tanggal']], d: { sub: 'Pawiwahan', judul: 'Dwi & Ayu', tanggal: '1 Oktober 2026' },
-  r: (i, x) => `<div class="ac">${e(i.sub)}</div><h1>${e(i.judul)}</h1><div>${e(i.tanggal)}</div><div class="tm">Kepada Yth.<br><b>${e(x.tamu)}</b></div><span class="bt" data-open>Buka undangan</span>` },
+cover: { n: 'Cover', v: ['tengah', 'kiri'], f: [['sub', 'Teks atas'], ['judul', 'Judul'], ['tanggal', 'Tanggal'], ['foto', 'Foto latar', 'f']], d: { sub: 'Pawiwahan', judul: 'Dwi & Ayu', tanggal: '1 Oktober 2026' },
+  r: (i, x) => `${u(i.foto) ? `<img class="cvimg" src="${u(i.foto)}" alt="">` : ''}<div class="ac">${e(i.sub)}</div><h1>${e(i.judul)}</h1><div>${e(i.tanggal)}</div><div class="tm">Kepada Yth.<br><b>${e(x.tamu)}</b></div><span class="bt" data-open>Buka undangan</span>` },
 pembuka: { n: 'Pembuka', v: ['standar'], f: [['salam', 'Salam'], ['teks', 'Kalimat undangan', 'a']], d: { salam: 'Om Swastyastu', teks: 'Atas asung kertha wara nugraha Ida Sang Hyang Widhi Wasa, kami bermaksud mengundang Bapak/Ibu/Saudara/i pada upacara Manusa Yadnya Pawiwahan putra dan putri kami.' },
   r: i => `<h2>${e(i.salam)}</h2><p>${br(i.teks)}</p>` },
-orang: { n: 'Profil orang', v: ['foto-atas', 'foto-samping'], f: [['peran', 'Peran'], ['nama', 'Nama lengkap'], ['ket', 'Keterangan'], ['ortu', 'Orang tua', 'a'], ['alamat', 'Alamat'], ['ig', 'Instagram']],
+orang: { n: 'Profil orang', v: ['foto-atas', 'foto-samping'], f: [['peran', 'Peran'], ['nama', 'Nama lengkap'], ['ket', 'Keterangan'], ['ortu', 'Orang tua', 'a'], ['alamat', 'Alamat'], ['ig', 'Instagram'], ['foto', 'Foto', 'f']],
   d: { peran: 'Mempelai Pria', nama: 'I Made Dwi Pratama, S.Kom.', ket: 'Putra pertama dari pasangan', ortu: 'Bpk. I Wayan Contoh\n&\nIbu Ni Ketut Contoh', alamat: 'Br. Contoh, Mengwi, Badung', ig: '@dwipratama' },
-  r: i => `<div class="ac">${e(i.peran)}</div><div class="org"><div class="ft">${ini(i.nama)}</div><div><h2>${e(i.nama)}</h2><p>${e(i.ket)}</p><p><b>${br(i.ortu)}</b></p><p>${e(i.alamat)}</p><p class="ac">${e(i.ig)}</p></div></div>` },
+  r: i => `<div class="ac">${e(i.peran)}</div><div class="org">${u(i.foto) ? `<img class="ft" src="${u(i.foto)}" alt="${e(i.nama)}" loading="lazy">` : `<div class="ft">${ini(i.nama)}</div>`}<div><h2>${e(i.nama)}</h2><p>${e(i.ket)}</p><p><b>${br(i.ortu)}</b></p><p>${e(i.alamat)}</p><p class="ac">${e(i.ig)}</p></div></div>` },
 acara: { n: 'Acara', v: ['standar'], f: [['judul', 'Nama acara'], ['tgl', 'Hari dan tanggal'], ['jam', 'Jam'], ['tempat', 'Tempat'], ['alamat', 'Alamat', 'a']], d: { judul: 'Resepsi', tgl: 'Kamis, 1 Oktober 2026', jam: '16.00 WITA - selesai', tempat: 'Kediaman Mempelai', alamat: 'Jl. Contoh No. 2, Mengwi, Badung' },
   r: i => `<div class="ac">Acara</div><h2>${e(i.judul)}</h2><p>${e(i.tgl)}<br>${e(i.jam)}</p><p><b>${e(i.tempat)}</b><br>${br(i.alamat)}</p><span class="bt">Buka peta</span>` },
 countdown: { n: 'Hitung mundur', v: ['standar'], f: [['judul', 'Judul'], ['waktu', 'Waktu acara (WITA)', 'd']], d: { judul: 'Menuju hari bahagia', waktu: '2026-10-01T16:00' },
   r: i => `<div class="ac">${e(i.judul)}</div><div class="cdw" data-w="${e(i.waktu)}">${['Hari', 'Jam', 'Menit', 'Detik'].map(x => `<div><b>0</b><small>${x}</small></div>`).join('')}</div><span class="bt">Simpan di kalender</span>` },
 kutipan: { n: 'Kutipan/Doa', v: ['standar'], f: [['teks', 'Teks', 'a'], ['sumber', 'Sumber']], d: { teks: 'Semoga kalian tetap bersatu dan tidak terpisahkan, mencapai hidup penuh kebahagiaan, tinggal di rumah yang penuh kegembiraan bersama keturunanmu.', sumber: 'Rg Veda X.85.42' },
   r: i => `<p class="q">“${br(i.teks)}”</p><p class="ac">${e(i.sumber)}</p>` },
-galeri: { n: 'Galeri', v: ['grid', 'slider'], f: [['judul', 'Judul'], ['jml', 'Jumlah foto (1-12)']], d: { judul: 'Momen bahagia', jml: '6' },
-  r: i => `<h2>${e(i.judul)}</h2><div class="gl">${'<i></i>'.repeat(Math.min(12, Math.max(1, +i.jml || 6)))}</div>` },
+galeri: { n: 'Galeri', v: ['grid', 'slider'], f: [['judul', 'Judul'], ['fotos', 'Foto galeri', 'g']], d: { judul: 'Momen bahagia', fotos: '' },
+  r: i => { const f = String(i.fotos || '').split('\n').filter(u); return `<h2>${e(i.judul)}</h2><div class="gl">${f.length ? f.map(s => `<img src="${u(s)}" alt="" loading="lazy">`).join('') : '<i></i>'.repeat(6)}</div>`; } },
+foto: { n: 'Foto', v: ['standar'], f: [['foto', 'Foto', 'f'], ['ket', 'Keterangan']], d: { foto: '', ket: '' },
+  r: i => `${u(i.foto) ? `<img class="ph1" src="${u(i.foto)}" alt="${e(i.ket)}" loading="lazy">` : '<div class="ph1 kos"></div>'}${i.ket ? `<p>${e(i.ket)}</p>` : ''}` },
 video: { n: 'Video', v: ['standar'], f: [['judul', 'Judul'], ['link', 'Link YouTube']], d: { judul: 'Cerita kami', link: 'https://youtube.com/watch?v=...' },
-  r: i => `<h2>${e(i.judul)}</h2><div class="vd">▶</div><p class="ac">${e(i.link)}</p>` },
+  r: i => { const y = ytid(i.link); return `<h2>${e(i.judul)}</h2>` + (y ? `<div class="vd" data-yt="${y}"><img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></div>` : '<div class="vd"><span>▶</span></div><p class="ac">Tempel link YouTube di pengaturan blok</p>'); } },
 amplop: { n: 'Amplop digital', v: ['standar'], f: [['judul', 'Judul'], ['teks', 'Kalimat', 'a'], ['b1', 'Bank 1'], ['r1', 'No. rekening 1'], ['n1', 'Atas nama 1'], ['b2', 'Bank 2'], ['r2', 'No. rekening 2'], ['n2', 'Atas nama 2']],
   d: { judul: 'Amplop digital', teks: 'Kehadiran dan doa restu Anda sudah menjadi hadiah terbaik. Bila ingin berbagi tanda kasih, dapat melalui rekening berikut.', b1: 'Bank A', r1: '0000000001', n1: 'Dwi Pratama', b2: 'Bank B', r2: '0000000002', n2: 'Ayu Lestari' },
   r: i => `<h2>${e(i.judul)}</h2><p>${br(i.teks)}</p>${[1, 2].map(k => `<div class="rk">${e(i['b' + k])}<b>${e(i['r' + k])}</b>a.n. ${e(i['n' + k])}<br><span class="bt">Salin rekening</span></div>`).join('')}` },
@@ -64,6 +68,15 @@ function paint(el, doc, o = {}) {
     el._io = new IntersectionObserver(es => es.forEach(x => x.isIntersecting && x.target.classList.add('on')), { root: el, threshold: .15 });
     els.forEach(x => el._io.observe(x));
   } else els.forEach(x => x.classList.add('on'));
+  el._play = o.play !== false;
+  if (!el._yt) {
+    el._yt = 1;
+    el.addEventListener('click', ev => {
+      const v = el._play && ev.target.closest('[data-yt]'); if (!v) return;
+      window.dispatchEvent(new Event('ud-video'));
+      v.innerHTML = `<iframe class="vy" src="https://www.youtube-nocookie.com/embed/${v.dataset.yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+    });
+  }
   tick();
 }
 window.UD = { e, PAL, FONT, T, mk, preset, paint };

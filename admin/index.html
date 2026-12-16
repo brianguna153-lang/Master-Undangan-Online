@@ -39,6 +39,9 @@ h3{margin:4px 0 0}h4{margin:16px 0 0;color:var(--mu);font-weight:600}.mu{color:v
 .rw .nm{flex:1;min-width:170px}
 .bd{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}.bd.terbit{border-color:var(--ac);color:var(--ac)}
 .err{color:#c0392b;min-height:1.4em}
+.th{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.th span{position:relative;width:64px;height:64px}.th img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.th button{position:absolute;padding:0 4px;font-size:10px;line-height:16px}.th [data-a=fx]{top:2px;right:2px}.th [data-a=fl]{bottom:2px;left:2px}.th [data-a=fr]{bottom:2px;right:2px}
+.fp{margin:9px 0}.fp>label{margin:0}
 #st{color:var(--mu);font-size:12px}
 </style></head>
 <body class="ed">
@@ -66,7 +69,7 @@ h3{margin:4px 0 0}h4{margin:16px 0 0;color:var(--mu);font-weight:600}.mu{color:v
     <input id="tamu" value="Keluarga Besar Contoh" aria-label="Nama tamu contoh">
     <select id="pal" aria-label="Warna"><option value="emas">Emas Klasik</option><option value="hijau">Hijau Pura</option><option value="marun">Marun Kain</option></select>
     <select id="fnt" aria-label="Font"><option value="klasik">Font klasik</option><option value="modern">Font modern</option></select>
-    <button id="an">Putar animasi</button><button id="jb">JSON</button><button id="sd">Simpan draft</button><button class="pr" id="tb">Terbitkan</button></div>
+    <select id="mu" aria-label="Musik"><option value="">Tanpa musik</option></select><button id="an">Putar animasi</button><button id="jb">JSON</button><button id="sd">Simpan draft</button><button class="pr" id="tb">Terbitkan</button></div>
   <div class="tabs"><button data-t="p1">Blok</button><button data-t="p2" class="on">Pratinjau</button><button data-t="p3">Atur</button></div>
   <div class="wrap">
     <div class="pn" id="p1"><div id="ls"></div><div class="add"><select id="ty"></select><button id="ad">Tambah blok</button></div><textarea id="js" readonly></textarea></div>
@@ -75,6 +78,7 @@ h3{margin:4px 0 0}h4{margin:16px 0 0;color:var(--mu);font-weight:600}.mu{color:v
   </div>
 </div>
 
+<input type="file" id="fi" accept="image/*" multiple hidden>
 <script src="../config.js"></script>
 <script src="../shared/blocks.js"></script>
 <script src="../shared/api.js"></script>
@@ -139,7 +143,7 @@ async function openEd(id) {
   const r = await API.post({ aksi: 'ambilDraft', id });
   cur = r; S = r.dokumen; if (!S.blok || !S.blok.length) S = preset(); S.tema = S.tema || { pal: 'emas', font: 'klasik' };
   sel = 0; dirty = false; $('#et').textContent = r.judul; $('#st').textContent = 'Draft dimuat';
-  $('#pal').value = S.tema.pal; $('#fnt').value = S.tema.font; show('v-edit'); all(false);
+  $('#pal').value = S.tema.pal; $('#fnt').value = S.tema.font; $('#mu').value = S.musik || ''; show('v-edit'); all(false);
 }
 function mark() { dirty = true; $('#st').textContent = 'Belum disimpan'; clearTimeout(timer); timer = setTimeout(flush, 1500); }
 function flush() {
@@ -162,14 +166,20 @@ const so = (k, l, o, v) => `<label>${l}<select data-g="${k}">${o.map(x => `<opti
 function rl() {
   $('#ls').innerHTML = S.blok.map((b, i) => `<div class="it${i == sel ? ' on' : ''}${b.aktif ? '' : ' off'}" draggable="true" data-i="${i}"><span class="gr">⋮⋮</span><span class="nm">${T[b.tipe].n}<small>${e(b.isi.peran || b.isi.judul || b.isi.salam || '')}</small></span><button data-a="u" aria-label="Naik">↑</button><button data-a="d" aria-label="Turun">↓</button><button data-a="t" aria-label="Tampil atau sembunyi">${b.aktif ? '●' : '○'}</button></div>`).join('');
 }
+const ok = s => /^https:\/\//.test(s || '');
+let upK = '', upG = false;
+function fp(b, k, l, y) {
+  const L = String(b.isi[k] || '').split('\n').filter(ok);
+  return `<div class="fp" data-k="${k}"><label>${l}</label><div class="th">${L.map((s, i) => `<span><img src="${e(s)}" alt=""><button data-a="fx" data-i="${i}" aria-label="Hapus">✕</button>${y == 'g' ? `<button data-a="fl" data-i="${i}" aria-label="Geser kiri">◀</button><button data-a="fr" data-i="${i}" aria-label="Geser kanan">▶</button>` : ''}</span>`).join('')}</div><button data-a="fp">${y == 'g' ? 'Tambah foto' : L.length ? 'Ganti foto' : 'Pilih foto'}</button></div>`;
+}
 function rf() {
   const b = S.blok[sel]; if (!b) { $('#fm').innerHTML = '<p class="mu">Pilih atau tambah blok untuk mengatur isinya.</p>'; return; }
   const t = T[b.tipe];
-  $('#fm').innerHTML = `<h3>${t.n}</h3>` + t.f.map(([k, l, y]) => `<label>${l}${y == 'a' ? `<textarea data-k="${k}" rows="4">${e(b.isi[k])}</textarea>` : `<input data-k="${k}" type="${y == 'd' ? 'datetime-local' : 'text'}" value="${e(b.isi[k])}">`}</label>`).join('')
+  $('#fm').innerHTML = `<h3>${t.n}</h3>` + t.f.map(([k, l, y]) => y == 'f' || y == 'g' ? fp(b, k, l, y) : `<label>${l}${y == 'a' ? `<textarea data-k="${k}" rows="4">${e(b.isi[k])}</textarea>` : `<input data-k="${k}" type="${y == 'd' ? 'datetime-local' : 'text'}" value="${e(b.isi[k])}">`}</label>`).join('')
     + '<h4>Gaya blok</h4>' + (t.v.length > 1 ? so('varian', 'Variasi', t.v, b.gaya.varian) : '') + so('latar', 'Latar', ['polos', 'gelap', 'gradien'], b.gaya.latar) + so('anim', 'Animasi masuk', ['tidak', 'muncul', 'naik'], b.gaya.anim)
     + '<p><button data-a="x">Hapus blok</button></p>';
 }
-const rp = an => paint($('#ph'), S, { tamu, sel, anim: an });
+const rp = an => paint($('#ph'), S, { tamu, sel, anim: an, play: false });
 const js = () => { $('#js').value = JSON.stringify(S, null, 1); };
 function all(m = true) { rl(); rf(); rp(); js(); if (m) mark(); }
 function mv(i, j) { if (j < 0 || j >= S.blok.length) return; const [x] = S.blok.splice(i, 1); S.blok.splice(j, 0, x); sel = j; all(); }
@@ -190,7 +200,39 @@ $('#fm').oninput = ev => {
   if (d.k) b.isi[d.k] = ev.target.value; else if (d.g) b.gaya[d.g] = ev.target.value; else return;
   rp(); rl(); js(); mark();
 };
-$('#fm').onclick = ev => { if (ev.target.dataset.a == 'x') { S.blok.splice(sel, 1); sel = Math.max(0, sel - 1); all(); } };
+$('#fm').onclick = ev => {
+  const t = ev.target, a = t.dataset.a, w = t.closest('.fp'), b = S.blok[sel];
+  if (a == 'x') { S.blok.splice(sel, 1); sel = Math.max(0, sel - 1); all(); }
+  else if (a == 'fp') { upK = w.dataset.k; upG = T[b.tipe].f.find(f => f[0] == upK)[2] == 'g'; $('#fi').value = ''; $('#fi').multiple = upG; $('#fi').click(); }
+  else if (w && (a == 'fx' || a == 'fl' || a == 'fr')) {
+    const k = w.dataset.k, L = String(b.isi[k] || '').split('\n').filter(ok), i = +t.dataset.i;
+    if (a == 'fx') L.splice(i, 1); else { const j = i + (a == 'fl' ? -1 : 1); if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; }
+    b.isi[k] = L.join('\n'); all();
+  }
+};
+// Foto: perkecil di browser (maks 1600 px, JPEG) lalu unggah ke folder media undangan.
+const kecil = file => new Promise((res, rej) => {
+  const im = new Image(), u = URL.createObjectURL(file);
+  im.onload = () => { const r = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .82).split(',')[1]); };
+  im.onerror = () => rej(new Error('Berkas bukan gambar yang didukung (HEIC dari iPhone: ubah ke JPG dulu)')); im.src = u;
+});
+$('#fi').onchange = async ev => {
+  const fs = [...ev.target.files], b = S.blok[sel], k = upK; if (!fs.length || !b) return;
+  for (let n = 0; n < fs.length; n++) {
+    $('#st').textContent = `Mengunggah foto ${n + 1}/${fs.length}…`;
+    try {
+      const r = await API.post({ aksi: 'unggahMedia', id: cur.id, nama: fs[n].name.replace(/\.[^.]+$/, ''), jenis: b.tipe, data: await kecil(fs[n]) });
+      b.isi[k] = upG ? [...String(b.isi[k] || '').split('\n').filter(ok), r.url].join('\n') : r.url;
+    } catch (x) { $('#st').textContent = 'Gagal unggah: ' + x.message; return; }
+  }
+  all();
+};
+// Musik: dipilih dari pustaka lagu di folder musik/ (daftar di musik/daftar.json).
+fetch('../musik/daftar.json').then(r => r.json()).then(d => {
+  $('#mu').innerHTML = '<option value="">Tanpa musik</option>' + d.map(x => `<option value="${e(x.file)}">${e(x.judul || x.file)}</option>`).join('');
+  if (S) $('#mu').value = S.musik || '';
+}).catch(() => {});
+$('#mu').onchange = ev => { S.musik = ev.target.value; mark(); js(); };
 $('#ty').innerHTML = Object.entries(T).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('');
 $('#ad').onclick = () => { S.blok.splice(sel + 1, 0, mk($('#ty').value)); sel++; all(); if (innerWidth < 900) tab('p3'); };
 $('#pal').onchange = ev => { S.tema.pal = ev.target.value; all(); };

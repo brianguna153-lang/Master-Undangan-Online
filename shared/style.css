@@ -20,3 +20,10 @@
 .fi{border:1px solid var(--a);border-radius:8px;padding:9px;margin-top:8px;text-align:left;opacity:.7;font-size:15px}
 .an-naik,.an-muncul{opacity:0;transition:opacity .9s,transform .9s}.an-naik{transform:translateY(26px)}.an-naik.on,.an-muncul.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.an-naik,.an-muncul{opacity:1;transform:none;transition:none}}
+.t-cover{position:relative;overflow:hidden}.t-cover>*{position:relative}.t-cover>.cvimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+img.ft{object-fit:cover;display:block}
+.gl img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;display:block;cursor:pointer}
+.v-slider .gl img{flex:none;width:70%;scroll-snap-align:center}
+.ph1{width:100%;border-radius:10px;display:block}.kos{aspect-ratio:4/5;background:linear-gradient(150deg,var(--a),var(--d));opacity:.75}
+.vd{position:relative;overflow:hidden;cursor:pointer}.vd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vd span{position:relative;text-shadow:0 1px 6px #000}.vy{position:absolute;inset:0;width:100%;height:100%;border:0}

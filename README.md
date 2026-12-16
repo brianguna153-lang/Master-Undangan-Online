@@ -12,6 +12,12 @@ Situs statis tanpa proses build. Isi:
 3. Di Vercel: Add New, Project, pilih repo tersebut. Framework: Other. Build command dan output directory dikosongkan. Deploy.
 4. Buka `https://NAMA-PROYEK.vercel.app/admin/`, masukkan kunci admin, lalu buat undangan.
 
+## Fase 3: foto, video, musik
+- Perbarui Apps Script dengan Code.gs terbaru, lalu Terapkan, Kelola deployment, Edit, Versi baru.
+- Foto: di editor, pilih blok yang punya isian foto (Cover, Profil orang, Galeri, Foto), lalu Pilih/Tambah foto. Foto diperkecil otomatis dan disimpan di folder media undangan.
+- Video: tempel link YouTube di blok Video. Pemutar baru dimuat saat tamu mengetuk.
+- Musik: lihat `musik/README.txt` untuk menambah lagu ke pustaka, lalu pilih di editor.
+
 ## Catatan
 - Kunci admin jangan dimasukkan ke repo. Kunci hanya diketik di halaman admin dan disimpan di browser Anda.
 - Setelah mengubah kode Apps Script: Terapkan, Kelola deployment, Edit, Versi baru.
