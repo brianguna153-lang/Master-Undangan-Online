@@ -20,6 +20,21 @@ Situs statis tanpa proses build. Isi:
 - Cover bervariasi `surat`: amplop yang terbuka dan membawa pembaca masuk ke dalam surat.
 - Musik: lihat `musik/README.txt` untuk menambah lagu ke pustaka, lalu pilih di editor.
 
+## Fase 5: klien, kuota, template
+- Admin: tombol Pengguna, buat akun klien (kuota undangan dan masa aktif), salin kunci yang tampil sekali. Klien masuk di halaman admin yang sama dengan kunci itu dan hanya melihat undangannya sendiri.
+- Duplikat undangan, Simpan template, dan Mulai dari template (milik sendiri atau template bersama dari admin).
+
+## Fase 6: pemolesan
+- Preview link WhatsApp/IG per undangan memakai fungsi `api/undangan.js` (judul + foto cover). Jika bermasalah, hapus bagian `rewrites` di `vercel.json`; situs tetap berfungsi tanpa preview khusus. Foto bawaan preview: `og-default.png`.
+- QR undangan dan QR link personal tamu (tombol QR), unduh PNG.
+- Media: tombol Media di editor untuk melihat dan menghapus foto yang tidak terpakai. Duplikat undangan ikut menyalin fotonya.
+- Ekspor CSV tamu + RSVP dan CSV ucapan.
+- Tombol Buka peta (isi link Google Maps di blok Acara), Simpan di kalender (.ics), dan Salin rekening kini berfungsi.
+- Animasi masuk baru (kiri, kanan, zoom, buram) dan efek halaman (kelopak jatuh, kilau naik).
+
+## Aturan data
+- Slug: 3-60 karakter huruf kecil, angka, strip, dan wajib memuat huruf (misalnya `dwi-ayu-2026`, bukan `2026`).
+
 ## Catatan
 - Kunci admin jangan dimasukkan ke repo. Kunci hanya diketik di halaman admin dan disimpan di browser Anda.
 - Setelah mengubah kode Apps Script: Terapkan, Kelola deployment, Edit, Versi baru.

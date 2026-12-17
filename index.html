@@ -38,6 +38,13 @@ html,body{margin:0;height:100%;background:#15130f}
     } catch (x) { rs.textContent = x.message; }
   }
   if (!slug) return msg('Link undangan tidak lengkap.');
+  function ics(w) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(w || ''); if (!m) return;
+    const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), s = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 8, +m[5])), f = new Date(s.getTime() + 3 * 36e5);
+    const t = (document.title || 'Acara').replace(/[,;\\\n]/g, ' ');
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Undangan Online//ID', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@undangan', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(s), 'DTEND:' + z(f), 'SUMMARY:' + t, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'acara.ics'; a.click();
+  }
   let doc;
   try {
     const [r, tm] = await Promise.all([API.get({ aksi: 'ambil', slug }), kode ? API.get({ aksi: 'tamu', slug, k: kode }).catch(() => null) : null]);
@@ -64,6 +71,9 @@ html,body{margin:0;height:100%;background:#15130f}
       if (!UD.buka(ph)) { const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' }); }
     }
     const kb = ev.target.closest('[data-kirim]'); if (kb) kirim(kb.closest('.rf'));
+    const ik = ev.target.closest('[data-ics]'); if (ik) ics(ik.dataset.ics);
+    const cp = ev.target.closest('[data-copy]');
+    if (cp) navigator.clipboard.writeText(cp.dataset.copy).then(() => { const t = cp.textContent; cp.textContent = 'Tersalin ✓'; setTimeout(() => { cp.textContent = t; }, 1800); }).catch(() => {});
     const im = ev.target.closest('.gl img');
     if (im) { const d = document.createElement('div'); d.id = 'lb'; d.innerHTML = '<img alt="">'; d.firstChild.src = im.src; d.onclick = () => d.remove(); document.body.appendChild(d); }
   });
