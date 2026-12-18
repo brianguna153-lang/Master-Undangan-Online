@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Undangan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+html,body{margin:0;height:100%;background:#15130f}
+#ph{max-width:480px;margin:0 auto;height:100dvh}
+.msg{color:#eee;padding:80px 28px;text-align:center;font:16px/1.5 system-ui,sans-serif}
+#mb{position:fixed;bottom:16px;right:max(16px,calc(50% - 224px));width:44px;height:44px;border-radius:50%;border:0;background:#a87a22;color:#fff;font-size:20px;opacity:.9;cursor:pointer;z-index:5}
+#mb.on{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#mb.on{animation:none}}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:96vw;max-height:92vh;object-fit:contain}
+</style></head>
+<body>
+<div id="ph" class="ph"><div class="msg">Memuat undangan…</div></div>
+<script src="config.js"></script>
+<script src="shared/blocks.js"></script>
+<script src="shared/api.js"></script>
+<script>
+(async () => {
+  const ph = document.getElementById('ph'), q = new URLSearchParams(location.search);
+  const slug = q.get('u'), kode = (q.get('k') || '').toUpperCase(); let tamu = q.get('to') || q.get('untuk') || 'Bapak/Ibu/Saudara/i', maks = 5, nm = '';
+  const msg = t => { ph.innerHTML = '<div class="msg"></div>'; ph.firstChild.textContent = t; };
+  async function muat() {
+    try {
+      const r = await API.get({ aksi: 'ucapan', slug });
+      ph.querySelectorAll('.uc').forEach(c => { c.innerHTML = ''; (r.data || []).forEach(u => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = u.nama; d.append(b, document.createTextNode(u.pesan)); c.appendChild(d); }); });
+    } catch (_) {}
+  }
+  async function kirim(f) {
+    const g = n => f.querySelector('[name=' + n + ']'), rs = f.querySelector('.rs'); rs.textContent = 'Mengirim…';
+    try {
+      await API.post({ aksi: 'rsvp', slug, kode: nm ? kode : '', nama: g('nama').value, hadir: g('hadir').value, jml: g('jml').value, pesan: g('pesan').value, web: g('web').value });
+      rs.textContent = 'Terima kasih, konfirmasi Anda sudah kami terima.'; g('pesan').value = ''; muat();
+    } catch (x) { rs.textContent = x.message; }
+  }
+  if (!slug) return msg('Link undangan tidak lengkap.');
+  function ics(w) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(w || ''); if (!m) return;
+    const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), s = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 8, +m[5])), f = new Date(s.getTime() + 3 * 36e5);
+    const t = (document.title || 'Acara').replace(/[,;\\\n]/g, ' ');
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Undangan Online//ID', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@undangan', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(s), 'DTEND:' + z(f), 'SUMMARY:' + t, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'acara.ics'; a.click();
+  }
+  let doc;
+  try {
+    const [r, tm] = await Promise.all([API.get({ aksi: 'ambil', slug }), kode ? API.get({ aksi: 'tamu', slug, k: kode }).catch(() => null) : null]);
+    if (tm && tm.ok) { tamu = nm = tm.tamu.nama; maks = tm.tamu.maks; }
+    if (!r.ok) { if (r.kedaluwarsa) return msg('Masa tayang undangan ini telah berakhir.'); throw new Error(r.error); }
+    document.title = r.undangan.judul; doc = r.undangan.dokumen;
+    UD.paint(ph, doc, { tamu, anim: true, live: true, kode: nm ? kode : '', nama: nm, maks }); UD.gerbang(ph); muat();
+  } catch (x) { return msg('Undangan tidak ditemukan atau belum diterbitkan.'); }
+
+  // Musik latar (dari pustaka lagu), mulai setelah tamu menekan "Buka undangan"
+  let au = null;
+  if (/^[\w.-]+\.(mp3|m4a|ogg)$/i.test(doc.musik || '')) {
+    au = new Audio('musik/' + doc.musik); au.loop = true;
+    const b = document.createElement('button'); b.id = 'mb'; b.textContent = '♪'; b.setAttribute('aria-label', 'Putar atau jeda musik');
+    const upd = () => b.classList.toggle('on', !au.paused);
+    b.onclick = () => { au.paused ? au.play().catch(() => {}) : au.pause(); };
+    au.onplay = au.onpause = upd; document.body.appendChild(b);
+  }
+  window.addEventListener('ud-video', () => au && au.pause());
+
+  ph.addEventListener('click', ev => {
+    if (ev.target.closest('[data-open]')) {
+      if (au) au.play().catch(() => {});
+      if (!UD.buka(ph)) { const s = ph.querySelectorAll('.b')[1]; if (s) s.scrollIntoView({ behavior: 'smooth' }); }
+    }
+    const kb = ev.target.closest('[data-kirim]'); if (kb) kirim(kb.closest('.rf'));
+    const ik = ev.target.closest('[data-ics]'); if (ik) ics(ik.dataset.ics);
+    const cp = ev.target.closest('[data-copy]');
+    if (cp) navigator.clipboard.writeText(cp.dataset.copy).then(() => { const t = cp.textContent; cp.textContent = 'Tersalin ✓'; setTimeout(() => { cp.textContent = t; }, 1800); }).catch(() => {});
+    const im = ev.target.closest('.gl img');
+    if (im) { const d = document.createElement('div'); d.id = 'lb'; d.innerHTML = '<img alt="">'; d.firstChild.src = im.src; d.onclick = () => d.remove(); document.body.appendChild(d); }
+  });
+})();
+</script></body></html>

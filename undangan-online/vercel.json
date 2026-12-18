@@ -1,0 +1,4 @@
+{
+  "rewrites": [{ "source": "/", "has": [{ "type": "query", "key": "u" }], "destination": "/api/undangan" }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin Undangan Online</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/shared/style.css">
+<style>
+:root{--bg:#f4f2ec;--fg:#23211c;--mu:#6d685c;--cd:#fff;--bd:#d9d4c6;--ac:#8a6a1f;--ab:#f3e9c8}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1916;--fg:#ece8dc;--mu:#a49e8e;--cd:#25231e;--bd:#3a372f;--ac:#e2bb5c;--ab:#3b3220}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column}
+.vw{display:none;flex:1;min-height:0;flex-direction:column}.vw.on{display:flex}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--bd)}
+.top b{margin-right:auto}.top input,.top select{width:auto;max-width:170px}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}.tabs button{flex:1;border:0;border-radius:0;padding:10px}
+.tabs button.on{box-shadow:inset 0 -2px var(--ac);color:var(--ac)}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr}
+.pn{display:none;overflow:auto;padding:10px;min-height:0}.pn.on{display:block}
+#p2{overflow:hidden;background:color-mix(in srgb,var(--bd) 35%,var(--bg))}
+@media(min-width:900px){.wrap{grid-template-columns:270px 1fr 330px}.pn{display:block}.tabs{display:none}}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:6px;padding:6px 9px}
+button{cursor:pointer}button.pr{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+label{display:block;margin:9px 0;font-size:12px;color:var(--mu)}label input,label textarea,label select{display:block;width:100%;margin-top:3px;font-size:14px}
+h3{margin:4px 0 0}h4{margin:16px 0 0;color:var(--mu);font-weight:600}.mu{color:var(--mu)}
+.it{display:flex;align-items:center;gap:6px;padding:7px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;background:var(--cd);cursor:grab}
+.it.on{border-color:var(--ac);background:var(--ab)}.it.off{opacity:.5}.it button{padding:1px 7px}
+.nm{flex:1;min-width:0}.nm small{display:block;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr{color:var(--mu)}
+.add{display:flex;gap:6px;margin-top:10px}.add select{flex:1}
+#js{display:none;width:100%;height:200px;font:11px monospace;margin-top:10px}
+.fr{height:100%;max-width:390px;margin:0 auto;border:8px solid #15130f;border-radius:30px;overflow:hidden;background:#000}
+.ed .ph .b{cursor:pointer}
+.box{width:100%;max-width:720px;margin:0 auto;padding:16px;overflow:auto}
+.card{border:1px solid var(--bd);border-radius:10px;background:var(--cd);padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row label{flex:1;min-width:150px;margin:0}
+.rw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:8px;background:var(--cd)}
+.rw .nm{flex:1;min-width:170px}
+.bd{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}.bd.terbit{border-color:var(--ac);color:var(--ac)}
+.err{color:#c0392b;min-height:1.4em}
+.bn{padding:6px 9px;border:1px solid var(--bd);border-radius:6px;background:var(--cd);color:var(--fg);text-decoration:none}
+.mdl{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:20}.mdl[hidden]{display:none}
+.mc{background:var(--cd);color:var(--fg);padding:16px;border-radius:12px;width:min(92vw,460px);max-height:90vh;overflow:auto}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.mg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.mg small{display:block;font-size:11px;color:var(--mu)}
+.th{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.th span{position:relative;width:64px;height:64px}.th img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.th button{position:absolute;padding:0 4px;font-size:10px;line-height:16px}.th [data-a=fx]{top:2px;right:2px}.th [data-a=fl]{bottom:2px;left:2px}.th [data-a=fr]{bottom:2px;right:2px}
+.fp{margin:9px 0}.fp>label{margin:0}
+#st{color:var(--mu);font-size:12px}
+</style></head>
+<body class="ed">
+
+<div class="vw on" id="v-login"><div class="box" style="margin-top:12vh;max-width:420px">
+  <div class="card"><h3>Admin Undangan Online</h3>
+  <p class="mu">Masukkan kunci admin dari log <code>setup()</code> di Apps Script. Kunci disimpan di browser ini saja.</p>
+  <label>Kunci admin<input id="kk" type="password" autocomplete="current-password"></label>
+  <button class="pr" id="lg">Masuk</button><p class="err" id="le"></p></div>
+</div></div>
+
+<div class="vw" id="v-list">
+  <div class="top"><b>Undangan</b><span id="me" class="mu"></span><button id="pgb" style="display:none">Pengguna</button><button id="rf0">Muat ulang</button><button id="out">Keluar</button></div>
+  <div class="box">
+    <div class="card"><h3>Buat undangan baru</h3>
+      <div class="row"><label>Judul<input id="nj" placeholder="Pawiwahan Dwi &amp; Ayu"></label>
+      <label>Slug (bagian akhir link)<input id="ns" placeholder="dwi-ayu"></label><label>Mulai dari<select id="nt"></select></label><button id="ntd" title="Hapus template terpilih">Hapus template</button><button class="pr" id="nb">Buat</button></div>
+      <p class="err" id="ne"></p></div>
+    <div id="rows"></div>
+  </div>
+</div>
+
+<div class="vw" id="v-edit">
+  <div class="top"><button id="bk">← Daftar</button><b id="et">Editor</b><span id="st"></span>
+    <input id="tamu" value="Keluarga Besar Contoh" aria-label="Nama tamu contoh">
+    <select id="pal" aria-label="Warna"><option value="emas">Emas Klasik</option><option value="hijau">Hijau Pura</option><option value="marun">Marun Kain</option></select>
+    <select id="fnt" aria-label="Font"><option value="klasik">Font klasik</option><option value="modern">Font modern</option></select>
+    <select id="fx" aria-label="Efek"><option value="">Tanpa efek</option><option value="kelopak">Kelopak jatuh</option><option value="kilau">Kilau naik</option></select><select id="mu" aria-label="Musik"><option value="">Tanpa musik</option></select><button id="an">Putar animasi</button><button id="md">Media</button><button id="jb">JSON</button><button id="sd">Simpan draft</button><button class="pr" id="tb">Terbitkan</button></div>
+  <div class="tabs"><button data-t="p1">Blok</button><button data-t="p2" class="on">Pratinjau</button><button data-t="p3">Atur</button></div>
+  <div class="wrap">
+    <div class="pn" id="p1"><div id="ls"></div><div class="add"><select id="ty"></select><button id="ad">Tambah blok</button></div><textarea id="js" readonly></textarea></div>
+    <div class="pn on" id="p2"><div class="fr"><div class="ph" id="ph"></div></div></div>
+    <div class="pn" id="p3"><div id="fm"></div></div>
+  </div>
+</div>
+
+<div class="vw" id="v-user">
+  <div class="top"><button id="ubk">← Daftar</button><b>Pengguna (klien)</b><button id="urf">Muat ulang</button></div>
+  <div class="box">
+    <div class="card"><h3>Tambah klien</h3>
+      <div class="row"><label>Nama<input id="un"></label><label>Kuota undangan<input id="uq" type="number" min="1" value="3"></label><label>Aktif sampai<input id="ut" type="date"></label><button class="pr" id="uad">Buat akun</button></div>
+      <p class="err" id="ue"></p><div id="uk"></div></div>
+    <div id="uls"></div>
+  </div>
+</div>
+<div class="vw" id="v-tamu">
+  <div class="top"><button id="tbk">← Daftar</button><b id="tt">Tamu</b><button id="tcs">Unduh CSV tamu</button><button id="tcu">Unduh ucapan</button><button id="trf">Muat ulang</button></div>
+  <div class="box">
+    <div class="card" id="tsum"></div>
+    <div class="card"><h3>Tambah tamu</h3><p class="mu">Satu tamu per baris: <code>Nama; Grup; No. WA; Maks. orang</code>. Grup, WA, dan maks. boleh dikosongkan. Bisa ditempel dari Excel.</p>
+      <textarea id="tim" rows="5" style="width:100%"></textarea><p><button class="pr" id="tad">Tambah</button> <span class="err" id="tie"></span></p></div>
+    <div class="card"><h3>Pesan WhatsApp</h3><textarea id="tpe" rows="6" style="width:100%"></textarea><p class="mu">Gunakan {nama} dan {link}. Tersimpan di browser ini.</p></div>
+    <div id="tls"></div>
+    <div class="card"><h3>Ucapan masuk</h3><div id="tuc"></div></div>
+  </div>
+</div>
+<div class="mdl" id="mdl" hidden><div class="mc"><div id="mb"></div><p><button id="mx">Tutup</button></p></div></div>
+<input type="file" id="fi" accept="image/*" multiple hidden>
+<script src="/shared/qrcode.js"></script>
+<script src="/config.js"></script>
+<script src="/shared/blocks.js"></script>
+<script src="/shared/api.js"></script>
+<script>
+const $ = s => document.querySelector(s), { e, mk, preset, paint, T } = UD;
+let S, cur = null, sel = 0, tamu = 'Keluarga Besar Contoh', drag = -1, timer = null, dirty = false, saving = Promise.resolve();
+const show = v => document.querySelectorAll('.vw').forEach(x => x.classList.toggle('on', x.id == v));
+const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+const load = k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
+const hariIni = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Makassar' });
+const linkOf = s => location.origin + '/?u=' + s;
+const salin = async t => { try { await navigator.clipboard.writeText(t); } catch (_) { prompt('Salin link ini:', t); } };
+const slugify = s => s.toLowerCase().replace(/&/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+/* ---------- Masuk ---------- */
+async function masuk(k, auto) {
+  $('#le').textContent = '';
+  if (!window.CFG || /GANTI/.test(CFG.API)) { $('#le').textContent = 'Isi dulu URL Apps Script di berkas config.js.'; return; }
+  API.k = k;
+  try { ME = await API.post({ aksi: 'saya' }); store('ud_kunci', k); show('v-list'); loadList(); }
+  catch (x) { if (!auto) $('#le').textContent = 'Gagal masuk: ' + x.message; }
+}
+$('#lg').onclick = () => masuk($('#kk').value.trim());
+$('#kk').onkeydown = ev => { if (ev.key == 'Enter') $('#lg').click(); };
+$('#out').onclick = () => { store('ud_kunci'); API.k = ''; show('v-login'); };
+
+/* ---------- Daftar ---------- */
+async function loadList() {
+  $('#rows').innerHTML = '<p class="mu">Memuat…</p>';
+  try {
+    const [r, me, tp] = await Promise.all([API.post({ aksi: 'daftar' }), API.post({ aksi: 'saya' }), API.post({ aksi: 'templateDaftar' })]);
+    ME = me; infoMe(); fillTpl(tp.data); const d = r.data.filter(x => x.status != 'arsip').reverse();
+    $('#rows').innerHTML = d.length ? d.map(x => `<div class="rw" data-id="${e(x.id)}" data-slug="${e(x.slug)}" data-jd="${e(x.judul)}" data-st="${e(x.status)}" data-bs="${e(x.berlaku_sampai || '')}">
+      <span class="nm"><b>${e(x.judul)}</b><br><small class="mu">/?u=${e(x.slug)}${ME && ME.peran == 'admin' ? ' · ' + e(x.pemilik) : ''} · ${x.berlaku_sampai ? 'tayang s.d. ' + e(x.berlaku_sampai) : 'tanpa batas tayang'}</small></span><span class="bd ${e(x.status)}">${e(x.status)}</span>${x.berlaku_sampai && x.berlaku_sampai < hariIni() ? '<span class="bd">kedaluwarsa</span>' : ''}
+      <button data-a="ed">Edit</button><button data-a="tm">Tamu</button><button data-a="dp">Duplikat</button><button data-a="tp">Simpan template</button>${ME && ME.peran == 'admin' ? '<button data-a="bl">Masa berlaku</button>' : ''}${x.status == 'draft' ? '' : '<button data-a="ln">Salin link</button><button data-a="qr">QR</button><button data-a="op">Buka</button>'}
+      ${x.status == 'terbit' ? '<button data-a="nk">Nonaktifkan</button>' : x.status == 'nonaktif' ? '<button data-a="ak">Aktifkan</button>' : ''}<button data-a="ar">Arsipkan</button></div>`).join('')
+      : '<p class="mu">Belum ada undangan. Buat yang pertama di atas.</p>';
+  } catch (x) { $('#rows').innerHTML = '<p class="err"></p>'; $('#rows .err').textContent = 'Gagal memuat: ' + x.message; }
+}
+$('#rf0').onclick = loadList;
+$('#nj').oninput = () => { $('#ns').value = slugify($('#nj').value); };
+$('#nb').onclick = async () => {
+  const judul = $('#nj').value.trim(), slug = $('#ns').value.trim(); $('#ne').textContent = '';
+  if (!judul || !slug) { $('#ne').textContent = 'Isi judul dan slug.'; return; }
+  $('#nb').disabled = true;
+  try { const tid = $('#nt').value, r = await API.post(tid ? { aksi: 'buat', judul, slug, template_id: tid } : { aksi: 'buat', judul, slug, dokumen: preset() }); $('#nj').value = $('#ns').value = ''; await openEd(r.id); }
+  catch (x) { $('#ne').textContent = x.message; }
+  $('#nb').disabled = false;
+};
+$('#rows').onclick = async ev => {
+  const rw = ev.target.closest('.rw'), a = ev.target.dataset.a; if (!rw || !a) return;
+  const id = rw.dataset.id, slug = rw.dataset.slug;
+  try {
+    if (a == 'ed') await openEd(id);
+    else if (a == 'tm') await openTamu(id, slug, rw.dataset.jd);
+    else if (a == 'dp') { const s = slugify(prompt('Slug untuk salinan:', slug + '-salinan') || ''); if (s) { const r = await API.post({ aksi: 'duplikat', id, slug: s }); await openEd(r.id); } }
+    else if (a == 'bl') { const v = prompt('Tayang sampai (YYYY-MM-DD). Kosongkan = tanpa batas.', rw.dataset.bs || ''); if (v !== null) { await API.post({ aksi: 'aturBerlaku', id, tanggal: v.trim() }); loadList(); } }
+    else if (a == 'tp') { const n = prompt('Nama template:', rw.dataset.jd); if (n) { await API.post({ aksi: 'templateSimpan', id, nama: n, bersama: ME.peran == 'admin' && confirm('Bagikan template ini ke semua klien?') }); alert('Template tersimpan.'); loadList(); } }
+    else if (a == 'ln') await salin(linkOf(slug));
+    else if (a == 'op') window.open(linkOf(slug), '_blank');
+    else if (a == 'qr') showQR(rw.dataset.jd, linkOf(slug), slug);
+    else if (a == 'nk' || a == 'ak') { await API.post({ aksi: 'ubahStatus', id, status: a == 'nk' ? 'nonaktif' : 'terbit' }); loadList(); }
+    else if (a == 'ar' && confirm('Arsipkan undangan ini? Linknya berhenti aktif dan foldernya dipindah ke Arsip.')) { await API.post({ aksi: 'ubahStatus', id, status: 'arsip' }); loadList(); }
+  } catch (x) { alert(x.message); }
+};
+
+/* ---------- Editor ---------- */
+async function openEd(id) {
+  const r = await API.post({ aksi: 'ambilDraft', id });
+  cur = r; S = r.dokumen; if (!S.blok || !S.blok.length) S = preset(); S.tema = S.tema || { pal: 'emas', font: 'klasik' };
+  sel = 0; dirty = false; $('#et').textContent = r.judul; $('#st').textContent = 'Draft dimuat';
+  $('#pal').value = S.tema.pal; $('#fnt').value = S.tema.font; $('#mu').value = S.musik || ''; $('#fx').value = S.tema.efek || ''; show('v-edit'); all(false);
+}
+function mark() { dirty = true; $('#st').textContent = 'Belum disimpan'; clearTimeout(timer); timer = setTimeout(flush, 1500); }
+function flush() {
+  clearTimeout(timer); if (!dirty) return saving; dirty = false; $('#st').textContent = 'Menyimpan…';
+  saving = saving.then(() => API.post({ aksi: 'simpanDraft', id: cur.id, dokumen: S }))
+    .then(() => { $('#st').textContent = dirty ? 'Belum disimpan' : 'Draft tersimpan'; })
+    .catch(x => { dirty = true; $('#st').textContent = 'Gagal menyimpan: ' + x.message; });
+  return saving;
+}
+$('#sd').onclick = flush;
+$('#tb').onclick = async () => {
+  await flush(); if (dirty) return;
+  $('#st').textContent = 'Menerbitkan…';
+  try { await API.post({ aksi: 'terbit', id: cur.id }); API.get({ aksi: 'ambil', slug: cur.slug }).then(() => fetch('/?u=' + cur.slug, { mode: 'no-cors' })).catch(() => {}); await salin(linkOf(cur.slug)); $('#st').textContent = 'Terbit. Link disalin.'; }
+  catch (x) { $('#st').textContent = 'Gagal menerbitkan: ' + x.message; }
+};
+$('#bk').onclick = async () => { await flush(); show('v-list'); loadList(); };
+
+const so = (k, l, o, v) => `<label>${l}<select data-g="${k}">${o.map(x => `<option${x == v ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`;
+function rl() {
+  $('#ls').innerHTML = S.blok.map((b, i) => `<div class="it${i == sel ? ' on' : ''}${b.aktif ? '' : ' off'}" draggable="true" data-i="${i}"><span class="gr">⋮⋮</span><span class="nm">${T[b.tipe].n}<small>${e(b.isi.peran || b.isi.judul || b.isi.salam || '')}</small></span><button data-a="u" aria-label="Naik">↑</button><button data-a="d" aria-label="Turun">↓</button><button data-a="t" aria-label="Tampil atau sembunyi">${b.aktif ? '●' : '○'}</button></div>`).join('');
+}
+const ok = s => /^https:\/\//.test(s || '');
+let upK = '', upG = false;
+function fp(b, k, l, y) {
+  const L = String(b.isi[k] || '').split('\n').filter(ok);
+  return `<div class="fp" data-k="${k}"><label>${l}</label><div class="th">${L.map((s, i) => `<span><img src="${e(s)}" alt=""><button data-a="fx" data-i="${i}" aria-label="Hapus">✕</button>${y == 'g' ? `<button data-a="fl" data-i="${i}" aria-label="Geser kiri">◀</button><button data-a="fr" data-i="${i}" aria-label="Geser kanan">▶</button>` : ''}</span>`).join('')}</div><button data-a="fp">${y == 'g' ? 'Tambah foto' : L.length ? 'Ganti foto' : 'Pilih foto'}</button></div>`;
+}
+function rf() {
+  const b = S.blok[sel]; if (!b) { $('#fm').innerHTML = '<p class="mu">Pilih atau tambah blok untuk mengatur isinya.</p>'; return; }
+  const t = T[b.tipe];
+  $('#fm').innerHTML = `<h3>${t.n}</h3>` + t.f.map(([k, l, y]) => y == 'f' || y == 'g' ? fp(b, k, l, y) : `<label>${l}${y == 'a' ? `<textarea data-k="${k}" rows="4">${e(b.isi[k])}</textarea>` : `<input data-k="${k}" type="${y == 'd' ? 'datetime-local' : 'text'}" value="${e(b.isi[k])}">`}</label>`).join('')
+    + '<h4>Gaya blok</h4>' + (t.v.length > 1 ? so('varian', 'Variasi', t.v, b.gaya.varian) : '') + so('latar', 'Latar', ['polos', 'gelap', 'gradien', 'foto', 'motif'], b.gaya.latar) + (b.gaya.latar == 'foto' ? fp(b, 'bg', 'Foto latar blok', 'f') : '') + so('anim', 'Animasi masuk', ['tidak', 'muncul', 'naik', 'kiri', 'kanan', 'zoom', 'buram'], b.gaya.anim)
+    + '<p><button data-a="x">Hapus blok</button></p>';
+}
+const rp = an => paint($('#ph'), S, { tamu, sel, anim: an, play: false, fx: !!an });
+const js = () => { $('#js').value = JSON.stringify(S, null, 1); };
+function all(m = true) { rl(); rf(); rp(); js(); if (m) mark(); }
+function mv(i, j) { if (j < 0 || j >= S.blok.length) return; const [x] = S.blok.splice(i, 1); S.blok.splice(j, 0, x); sel = j; all(); }
+const tab = n => { document.querySelectorAll('.pn').forEach(x => x.classList.toggle('on', x.id == n)); document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t == n)); };
+document.querySelectorAll('.tabs button').forEach(x => x.onclick = () => tab(x.dataset.t));
+$('#ls').onclick = ev => {
+  const it = ev.target.closest('.it'); if (!it) return; const i = +it.dataset.i, a = ev.target.dataset.a;
+  if (a == 'u') mv(i, i - 1); else if (a == 'd') mv(i, i + 1);
+  else if (a == 't') { S.blok[i].aktif = !S.blok[i].aktif; sel = i; all(); }
+  else { sel = i; all(false); if (innerWidth < 900) tab('p3'); }
+};
+$('#ls').ondragstart = ev => { drag = +ev.target.closest('.it').dataset.i; };
+$('#ls').ondragover = ev => ev.preventDefault();
+$('#ls').ondrop = ev => { ev.preventDefault(); const it = ev.target.closest('.it'); if (it && drag >= 0) mv(drag, +it.dataset.i); drag = -1; };
+$('#ph').onclick = ev => { if (ev.target.closest('[data-open]') && $('#ph').classList.contains('pre')) { UD.buka($('#ph')); return; } const s = ev.target.closest('.b'); if (s) { sel = +s.dataset.i; rl(); rf(); rp(); if (innerWidth < 900) tab('p3'); } };
+$('#fm').oninput = ev => {
+  const b = S.blok[sel], d = ev.target.dataset;
+  if (d.k) b.isi[d.k] = ev.target.value; else if (d.g) b.gaya[d.g] = ev.target.value; else return;
+  if (d.g == 'latar') rf();
+  rp(); rl(); js(); mark();
+};
+$('#fm').onclick = ev => {
+  const t = ev.target, a = t.dataset.a, w = t.closest('.fp'), b = S.blok[sel];
+  if (a == 'x') { S.blok.splice(sel, 1); sel = Math.max(0, sel - 1); all(); }
+  else if (a == 'fp') { upK = w.dataset.k; upG = (T[b.tipe].f.find(f => f[0] == upK) || [])[2] == 'g'; $('#fi').value = ''; $('#fi').multiple = upG; $('#fi').click(); }
+  else if (w && (a == 'fx' || a == 'fl' || a == 'fr')) {
+    const k = w.dataset.k, L = String(b.isi[k] || '').split('\n').filter(ok), i = +t.dataset.i;
+    if (a == 'fx') L.splice(i, 1); else { const j = i + (a == 'fl' ? -1 : 1); if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; }
+    b.isi[k] = L.join('\n'); all();
+  }
+};
+// Foto: perkecil di browser (maks 1600 px, JPEG) lalu unggah ke folder media undangan.
+const kecil = file => new Promise((res, rej) => {
+  const im = new Image(), u = URL.createObjectURL(file);
+  im.onload = () => { const r = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .82).split(',')[1]); };
+  im.onerror = () => rej(new Error('Berkas bukan gambar yang didukung (HEIC dari iPhone: ubah ke JPG dulu)')); im.src = u;
+});
+$('#fi').onchange = async ev => {
+  const fs = [...ev.target.files], b = S.blok[sel], k = upK; if (!fs.length || !b) return;
+  for (let n = 0; n < fs.length; n++) {
+    $('#st').textContent = `Mengunggah foto ${n + 1}/${fs.length}…`;
+    try {
+      const r = await API.post({ aksi: 'unggahMedia', id: cur.id, nama: fs[n].name.replace(/\.[^.]+$/, ''), jenis: b.tipe, data: await kecil(fs[n]) });
+      b.isi[k] = upG ? [...String(b.isi[k] || '').split('\n').filter(ok), r.url].join('\n') : r.url;
+    } catch (x) { $('#st').textContent = 'Gagal unggah: ' + x.message; return; }
+  }
+  all();
+};
+// Musik: dipilih dari pustaka lagu di folder musik/ (daftar di musik/daftar.json).
+fetch('/musik/daftar.json').then(r => r.json()).then(d => {
+  $('#mu').innerHTML = '<option value="">Tanpa musik</option>' + d.map(x => `<option value="${e(x.file)}">${e(x.judul || x.file)}</option>`).join('');
+  if (S) $('#mu').value = S.musik || '';
+}).catch(() => {});
+$('#mu').onchange = ev => { S.musik = ev.target.value; mark(); js(); };
+$('#ty').innerHTML = Object.entries(T).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('');
+$('#ad').onclick = () => { S.blok.splice(sel + 1, 0, mk($('#ty').value)); sel++; all(); if (innerWidth < 900) tab('p3'); };
+$('#pal').onchange = ev => { S.tema.pal = ev.target.value; all(); };
+$('#fnt').onchange = ev => { S.tema.font = ev.target.value; all(); };
+$('#tamu').oninput = ev => { tamu = ev.target.value; rp(); };
+$('#an').onclick = () => { rp(true); UD.gerbang($('#ph')); };
+$('#jb').onclick = () => { const j = $('#js'); j.style.display = j.style.display == 'block' ? 'none' : 'block'; if (innerWidth < 900) tab('p1'); };
+
+/* ---------- Tamu ---------- */
+const PESAN0 = 'Om Swastyastu {nama},\n\nDengan hormat kami mengundang Bapak/Ibu/Saudara/i pada acara kami. Undangan dapat dibuka melalui link berikut:\n{link}\n\nMerupakan kehormatan bagi kami atas kehadiran dan doa restu Anda. Matur suksma.';
+let TM = null;
+const waNo = n => { n = String(n || '').replace(/\D/g, ''); return n.startsWith('0') ? '62' + n.slice(1) : n; };
+const linkT = k => `${location.origin}/?u=${TM.slug}&k=${k}`;
+const pesanT = t => $('#tpe').value.split('{nama}').join(t.nama).split('{link}').join(linkT(t.kode));
+async function openTamu(id, slug, judul) { TM = { id, slug }; $('#tt').textContent = 'Tamu: ' + judul; $('#tpe').value = load('ud_pesan') || PESAN0; show('v-tamu'); await loadTamu(); }
+async function loadTamu() {
+  $('#tls').innerHTML = '<p class="mu">Memuat…</p>';
+  try { TM.d = await API.post({ aksi: 'tamuDaftar', id: TM.id }); drawTamu(); }
+  catch (x) { $('#tls').innerHTML = '<p class="err"></p>'; $('#tls .err').textContent = x.message; }
+}
+function drawTamu() {
+  const { tamu, rsvp, ucapan } = TM.d, last = {}; rsvp.forEach(r => { last[r.kode || ('n:' + r.nama)] = r; });
+  const rs = Object.values(last), hd = rs.filter(r => r.hadir == 'Hadir'), orang = hd.reduce((s, r) => s + (+r.jml || 0), 0);
+  $('#tsum').innerHTML = `<h3>Ringkasan</h3><p>Tamu: <b>${tamu.length}</b> · terkirim: <b>${tamu.filter(t => t.status_kirim).length}</b> · hadir: <b>${hd.length}</b> konfirmasi (<b>${orang}</b> orang) · tidak hadir: <b>${rs.filter(r => r.hadir == 'Tidak hadir').length}</b> · ragu: <b>${rs.filter(r => r.hadir == 'Ragu').length}</b></p>`;
+  $('#tls').innerHTML = tamu.map(t => { const r = last[t.kode], w = waNo(t.wa);
+    return `<div class="rw" data-k="${e(t.kode)}"><span class="nm"><b>${e(t.nama)}</b><br><small class="mu">${e(t.grup || '-')} · ${e(t.kode)}</small></span><span class="bd ${r && r.hadir == 'Hadir' ? 'terbit' : ''}">${r ? e(r.hadir) + (r.hadir == 'Hadir' ? ' ' + e(r.jml) : '') : 'belum'}</span>${t.status_kirim ? '<span class="bd">terkirim</span>' : ''}<button data-a="sl">Salin link</button><button data-a="qt">QR</button>${w ? `<a class="bn" data-a="wa" href="https://wa.me/${w}?text=${encodeURIComponent(pesanT(t))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button data-a="tk">${t.status_kirim ? 'Batal tandai' : 'Tandai terkirim'}</button><button data-a="hp">Hapus</button></div>`;
+  }).join('') || '<p class="mu">Belum ada tamu.</p>';
+  $('#tuc').innerHTML = ucapan.map(u => `<p><b>${e(u.nama)}</b><br>${e(u.pesan)}</p>`).join('') || '<p class="mu">Belum ada ucapan.</p>';
+}
+$('#tpe').oninput = () => { store('ud_pesan', $('#tpe').value); if (TM && TM.d) drawTamu(); };
+$('#tbk').onclick = () => { show('v-list'); loadList(); };
+$('#trf').onclick = loadTamu;
+$('#tad').onclick = async () => {
+  $('#tie').textContent = '';
+  const tamu = $('#tim').value.split('\n').map(l => l.split(/;|\t/).map(s => s.trim())).filter(c => c[0]).map(c => ({ nama: c[0], grup: c[1], wa: c[2], maks: c[3] }));
+  if (!tamu.length) { $('#tie').textContent = 'Isi minimal satu baris.'; return; }
+  try { await API.post({ aksi: 'tamuTambah', id: TM.id, tamu }); $('#tim').value = ''; await loadTamu(); } catch (x) { $('#tie').textContent = x.message; }
+};
+$('#tls').onclick = async ev => {
+  const rw = ev.target.closest('.rw'), a = ev.target.dataset.a; if (!rw || !a || a == 'wa') return;
+  const k = rw.dataset.k, t = TM.d.tamu.find(x => x.kode == k);
+  try {
+    if (a == 'sl') await salin(linkT(k));
+    else if (a == 'qt') showQR(t.nama, linkT(k), k);
+    else if (a == 'tk') { await API.post({ aksi: 'tamuTandai', id: TM.id, kode: k, status: t.status_kirim ? '' : 'terkirim' }); await loadTamu(); }
+    else if (a == 'hp' && confirm('Hapus tamu ini?')) { await API.post({ aksi: 'tamuHapus', id: TM.id, kode: k }); await loadTamu(); }
+  } catch (x) { alert(x.message); }
+};
+
+/* ---------- Akun, template, pengguna ---------- */
+let ME = null;
+const infoMe = () => { $('#me').textContent = ME.peran == 'admin' ? 'Admin' : `${ME.nama} · ${ME.terpakai}/${ME.kuota} undangan · aktif sampai ${ME.masa_aktif || 'tanpa batas'}`; $('#pgb').style.display = ME.peran == 'admin' ? '' : 'none'; };
+const fillTpl = d => { const v = $('#nt').value; $('#nt').innerHTML = '<option value="">Pawiwahan (bawaan)</option>' + d.map(t => `<option value="${e(t.id)}">${e(t.nama)}${t.pemilik == '*' ? ' (bersama)' : ''}</option>`).join(''); $('#nt').value = v; };
+$('#ntd').onclick = async () => { const id = $('#nt').value; if (!id) return alert('Pilih template yang akan dihapus.'); if (!confirm('Hapus template ini?')) return; try { await API.post({ aksi: 'templateHapus', id }); $('#nt').value = ''; loadList(); } catch (x) { alert(x.message); } };
+async function loadUser() {
+  $('#uls').innerHTML = '<p class="mu">Memuat…</p>';
+  try {
+    const r = await API.post({ aksi: 'penggunaDaftar' });
+    $('#uls').innerHTML = r.data.map(u => `<div class="rw" data-id="${e(u.id)}" data-q="${e(u.kuota)}" data-m="${e(u.masa_aktif)}" data-n="${e(u.nama)}"><span class="nm"><b>${e(u.nama)}</b><br><small class="mu">${e(u.id)} · ${u.terpakai}/${e(u.kuota)} undangan · sampai ${e(u.masa_aktif || 'tanpa batas')}</small></span><span class="bd ${u.status == 'aktif' ? 'terbit' : ''}">${e(u.status)}</span><button data-a="ub">Ubah kuota/masa aktif</button><button data-a="uk">Kunci baru</button><button data-a="us">${u.status == 'aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button></div>`).join('') || '<p class="mu">Belum ada klien.</p>';
+  } catch (x) { $('#uls').innerHTML = '<p class="err"></p>'; $('#uls .err').textContent = x.message; }
+}
+const tampilKunci = (n, k) => { $('#uk').innerHTML = `<p>Kunci untuk <b>${e(n)}</b> (hanya tampil sekali, salin sekarang):</p><p><code>${e(k)}</code> <button id="ksl">Salin</button></p>`; $('#ksl').onclick = () => salin(k); };
+$('#pgb').onclick = () => { show('v-user'); loadUser(); };
+$('#ubk').onclick = () => { show('v-list'); loadList(); };
+$('#urf').onclick = loadUser;
+$('#uad').onclick = async () => {
+  $('#ue').textContent = ''; const nama = $('#un').value.trim(); if (!nama) { $('#ue').textContent = 'Isi nama klien.'; return; }
+  try { const r = await API.post({ aksi: 'penggunaTambah', nama, kuota: $('#uq').value, masa_aktif: $('#ut').value }); $('#un').value = ''; tampilKunci(r.nama, r.kunci); loadUser(); }
+  catch (x) { $('#ue').textContent = x.message; }
+};
+$('#uls').onclick = async ev => {
+  const rw = ev.target.closest('.rw'), a = ev.target.dataset.a; if (!rw || !a) return; const id = rw.dataset.id;
+  try {
+    if (a == 'ub') { const q = prompt('Kuota undangan:', rw.dataset.q); if (q === null) return; const m = prompt('Aktif sampai (YYYY-MM-DD, kosongkan = tanpa batas):', rw.dataset.m); if (m === null) return; await API.post({ aksi: 'penggunaUbah', id, kuota: q, masa_aktif: m.trim() }); loadUser(); }
+    else if (a == 'uk') { if (confirm('Buat kunci baru? Kunci lama langsung tidak berlaku.')) { const r = await API.post({ aksi: 'penggunaKunciBaru', id }); tampilKunci(rw.dataset.n, r.kunci); } }
+    else if (a == 'us') { await API.post({ aksi: 'penggunaUbah', id, status: ev.target.textContent == 'Nonaktifkan' ? 'nonaktif' : 'aktif' }); loadUser(); }
+  } catch (x) { alert(x.message); }
+};
+
+/* ---------- QR, ekspor, media, efek ---------- */
+function qrCanvas(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), s = 8, m = 4, c = document.createElement('canvas'); c.width = c.height = (n + 2 * m) * s;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * s, (r + m) * s, s, s);
+  return c;
+}
+function showQR(judul, teks, nama) {
+  const c = qrCanvas(teks); c.style.cssText = 'width:100%;max-width:320px;image-rendering:pixelated;display:block;margin:10px auto';
+  $('#mb').innerHTML = '<h3></h3><p class="mu" style="word-break:break-all"></p><p><a class="bn" download>Unduh PNG</a></p>';
+  $('#mb').querySelector('h3').textContent = judul; $('#mb').querySelector('p').textContent = teks;
+  $('#mb').insertBefore(c, $('#mb').querySelector('p:last-child'));
+  const a = $('#mb').querySelector('a'); a.href = c.toDataURL('image/png'); a.download = 'qr-' + String(nama || 'undangan').replace(/[^\w-]+/g, '_') + '.png';
+  $('#mdl').hidden = false;
+}
+$('#mx').onclick = () => { $('#mdl').hidden = true; };
+$('#mdl').onclick = ev => { if (ev.target.id == 'mdl') $('#mdl').hidden = true; };
+const csv = rows => '\ufeff' + rows.map(r => r.map(v => { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(',')).join('\r\n');
+const unduh = (nama, teks) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([teks], { type: 'text/csv;charset=utf-8' })); a.download = nama; a.click(); };
+$('#tcs').onclick = () => {
+  if (!TM || !TM.d) return; const last = {}; TM.d.rsvp.forEach(r => { last[r.kode || ('n:' + r.nama)] = r; });
+  const rows = [['Nama', 'Grup', 'WhatsApp', 'Kode', 'Maks', 'Link', 'Terkirim', 'Kehadiran', 'Jumlah', 'Waktu RSVP']];
+  TM.d.tamu.forEach(t => { const r = last[t.kode] || {}; rows.push([t.nama, t.grup, t.wa, t.kode, t.maks, linkT(t.kode), t.status_kirim, r.hadir, r.jml, r.waktu]); });
+  Object.keys(last).filter(k => k.startsWith('n:')).forEach(k => { const r = last[k]; rows.push([r.nama, '(tanpa kode)', '', '', '', '', '', r.hadir, r.jml, r.waktu]); });
+  unduh('tamu-' + TM.slug + '.csv', csv(rows));
+};
+$('#tcu').onclick = () => { if (TM && TM.d) unduh('ucapan-' + TM.slug + '.csv', csv([['Nama', 'Ucapan', 'Waktu']].concat(TM.d.ucapan.map(u => [u.nama, u.pesan, u.waktu])))); };
+async function showMedia() {
+  await flush(); $('#mb').innerHTML = '<p class="mu">Memuat…</p>'; $('#mdl').hidden = false;
+  try {
+    const r = await API.post({ aksi: 'mediaDaftar', id: cur.id }), un = r.data.filter(m => !m.dipakai);
+    $('#mb').innerHTML = `<h3>Media undangan</h3><p class="mu">${r.data.length} foto, ${un.length} tidak terpakai.</p><div class="mg">${r.data.map(m => `<div><img src="${e(m.url)}" alt=""><small>${m.dipakai ? 'dipakai' : 'tidak terpakai'}</small>${m.dipakai ? '' : `<button data-a="mh" data-f="${e(m.id_file)}">Hapus</button>`}</div>`).join('')}</div>${un.length ? '<p><button data-a="mha">Hapus semua yang tidak terpakai</button></p>' : ''}`;
+  } catch (x) { $('#mb').innerHTML = '<p class="err"></p>'; $('#mb .err').textContent = x.message; }
+}
+$('#md').onclick = showMedia;
+$('#mb').onclick = async ev => {
+  const a = ev.target.dataset.a; if (a != 'mh' && a != 'mha') return;
+  if (a == 'mha' && !confirm('Hapus semua foto yang tidak terpakai? Foto dipindah ke tempat sampah Drive.')) return;
+  try { await API.post(a == 'mha' ? { aksi: 'mediaHapus', id: cur.id, semua: true } : { aksi: 'mediaHapus', id: cur.id, id_file: ev.target.dataset.f }); await showMedia(); } catch (x) { alert(x.message); }
+};
+$('#fx').onchange = ev => { S.tema.efek = ev.target.value; all(); rp(true); };
+
+/* ---------- Mulai ---------- */
+const k0 = load('ud_kunci'); if (k0) { $('#kk').value = k0; masuk(k0, true); }
+</script></body></html>
